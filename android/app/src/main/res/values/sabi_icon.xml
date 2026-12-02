@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rust (錆, sabi) and a warm cream S. -->
+    <color name="sabi_icon_background">#B4532A</color>
+    <color name="sabi_icon_foreground">#F7EEE2</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same S in plain white: Android recolours it for themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M69.17,36.75 C66.62,31.92 59.87,29.78 53.14,31.69 C46.42,33.60 41.68,39.00 41.89,44.50 C42.10,49.99 47.21,54.00 54.00,54.00 C60.79,54.00 65.90,58.01 66.11,63.50 C66.32,69.00 61.58,74.40 54.86,76.31 C48.13,78.22 41.38,76.08 38.83,71.25"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

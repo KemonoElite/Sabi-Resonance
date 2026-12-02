@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+repository = "https://github.com/KemonoElite/sabi-gecko"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+# panic stays "unwind": the JNI layer turns panics into error replies
+# instead of taking the app down.

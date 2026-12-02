@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sabi Gecko</string>
+    <string name="shortcut_settings">Settings</string>
+    <string name="shortcut_settings_long">Sabi Gecko settings</string>
+</resources>

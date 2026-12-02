@@ -1,0 +1,25 @@
+{
+  "manifest_version": 2,
+  "name": "Sabi Gecko bridge",
+  "version": "1.0",
+  "description": "Connects Spotify's web player to Sabi Gecko: settings screen, back button, page scripts.",
+  "browser_specific_settings": {
+    "gecko": { "id": "bridge@sabigecko.kemonoelite" }
+  },
+  "permissions": [
+    "nativeMessaging",
+    "nativeMessagingFromContent",
+    "geckoViewAddons",
+    "scripting",
+    "*://spotify.com/*",
+    "*://*.spotify.com/*"
+  ],
+  "background": { "scripts": ["background.js"] },
+  "content_scripts": [
+    {
+      "matches": ["*://spotify.com/*", "*://*.spotify.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
