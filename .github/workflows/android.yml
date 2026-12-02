@@ -80,7 +80,7 @@ jobs:
         run: cargo ndk -t arm64-v8a --platform 26 -o android/app/src/main/jniLibs build --release -p sabi-core
 
       # uBlock Origin's Firefox build from its GitHub releases, bundled as a
-      # built-in extension. Each Sabi Gecko release picks up the newest one.
+      # built-in extension. Each Sabi Resonance release picks up the newest one.
       - name: Get uBlock Origin
         env:
           GH_TOKEN: ${{ github.token }}
@@ -118,7 +118,7 @@ jobs:
         run: |
           GECKO=$(android/gradlew -q -p android :app:dependencies --configuration releaseRuntimeClasspath | grep -o 'org.mozilla.geckoview:geckoview:[^ ]*' | head -n 1)
           {
-            echo "### Sabi Gecko $VERSION"
+            echo "### Sabi Resonance $VERSION"
             echo "- GeckoView: \`${GECKO}\`"
             echo "- uBlock Origin: $UBLOCK_VERSION"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -141,36 +141,36 @@ jobs:
             exit 1
           else
             echo "::warning::No KEYSTORE_FILE secret: signing with a throwaway key. Builds signed this way can't update each other."
-            KEYSTORE_PASSWORD=throwaway KEY_PASSWORD=throwaway KEY_ALIAS=sabigecko
+            KEYSTORE_PASSWORD=throwaway KEY_PASSWORD=throwaway KEY_ALIAS=sabiresonance
             keytool -genkeypair -keystore "$KS" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
-              -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Sabi Gecko" -noprompt
+              -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Sabi Resonance" -noprompt
           fi
           "${BUILD_TOOLS}zipalign" -f -p 4 "$UNSIGNED" aligned.apk
           "${BUILD_TOOLS}apksigner" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" \
-            --out SabiGecko.apk aligned.apk
+            --out SabiResonance.apk aligned.apk
           rm -f "$KS" aligned.apk
           {
-            echo "- APK size: $(du -h SabiGecko.apk | cut -f1)"
+            echo "- APK size: $(du -h SabiResonance.apk | cut -f1)"
             echo ""
             echo "Largest parts of the APK (compressed size in the APK, then full size):"
             echo '```'
-            unzip -v SabiGecko.apk | awk 'NR>3 && $1 ~ /^[0-9]+$/ && NF>=8 {printf "%8.1f MB %8.1f MB  %s\n", $3/1048576, $1/1048576, $8}' | sort -rn | head -n 12
+            unzip -v SabiResonance.apk | awk 'NR>3 && $1 ~ /^[0-9]+$/ && NF>=8 {printf "%8.1f MB %8.1f MB  %s\n", $3/1048576, $1/1048576, $8}' | sort -rn | head -n 12
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SabiGecko-apk
-          path: SabiGecko.apk
+          name: SabiResonance-apk
+          path: SabiResonance.apk
 
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: SabiGecko.apk
+          files: SabiResonance.apk
 
-  # Sabi Gecko's own F-Droid repo, served from the gh-pages branch by GitHub Pages.
+  # Sabi Resonance's own F-Droid repo, served from the gh-pages branch by GitHub Pages.
   # Runs on release tags: adds the new APK to the APKs already published,
   # rebuilds and signs the index, and publishes the result.
   fdroid:
@@ -187,7 +187,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: SabiGecko-apk
+          name: SabiResonance-apk
           path: apk
 
       - name: Get the published repo
@@ -220,7 +220,7 @@ jobs:
           # GitHub Pages serves this repo at https://<owner>.github.io/<Repo-Name>/,
           # and the path is case-sensitive: take it from the actual repo name.
           PAGES="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
-          sed -i "s#https://kemonoelite.github.io/Sabi-Gecko#${PAGES}#g" config.yml
+          sed -i "s#https://kemonoelite.github.io/Sabi-Resonance#${PAGES}#g" config.yml
           echo "$KEYSTORE_FILE" | base64 --decode > keystore.jks
           chmod 600 config.yml keystore.jks
           cp ../icons/icon.png icon.png
@@ -232,7 +232,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
           CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))
-          cp ../apk/SabiGecko.apk "repo/io.github.kemonoelite.sabigecko_${CODE}.apk"
+          cp ../apk/SabiResonance.apk "repo/io.github.kemonoelite.sabiresonance_${CODE}.apk"
 
           fdroid update --pretty --use-date-from-apk
 
@@ -246,11 +246,11 @@ jobs:
           if [ -d archive ]; then cp -r archive ../site/archive; fi
           touch ../site/.nojekyll
           printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=repo/">' \
-            '<title>Sabi Gecko F-Droid repo</title><a href="repo/">Sabi Gecko F-Droid repo</a>' > ../site/index.html
+            '<title>Sabi Resonance F-Droid repo</title><a href="repo/">Sabi Resonance F-Droid repo</a>' > ../site/index.html
 
           REPO_URL=$(python3 -c "import yaml; print(yaml.safe_load(open('config.yml'))['repo_url'])")
           {
-            echo "### F-Droid repo updated: Sabi Gecko $VERSION"
+            echo "### F-Droid repo updated: Sabi Resonance $VERSION"
             echo
             echo "Add to F-Droid: ${REPO_URL}?fingerprint=${FINGERPRINT}"
             echo
