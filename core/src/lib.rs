@@ -1,4 +1,4 @@
-//! Sabi Gecko's core, called from the Android app over JNI.
+//! Sabi Resonance's core, called from the Android app over JNI.
 //!
 //! Android hosts Spotify's web player in GeckoView with uBlock Origin and a
 //! small bridge extension; everything that decides something lives here. The

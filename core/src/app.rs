@@ -16,7 +16,7 @@ use std::sync::Mutex;
 use std::time::Instant;
 
 /// Where the app's own repo lives (settings footer).
-pub const REPO_URL: &str = "https://github.com/KemonoElite/sabi-gecko";
+pub const REPO_URL: &str = "https://github.com/KemonoElite/sabi-resonance";
 
 /// What Android tells the core at start-up.
 #[derive(Debug, Clone, Deserialize)]
@@ -303,7 +303,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let cfg = Config {
             config_dir: dir.join("config"),
-            identifier: "io.github.kemonoelite.sabigecko".into(),
+            identifier: "io.github.kemonoelite.sabiresonance".into(),
             version: "0.1.0".into(),
             locale: "en-US".into(),
         };

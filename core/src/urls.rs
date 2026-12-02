@@ -1,8 +1,8 @@
-//! Which URLs stay inside Sabi Gecko and how outgoing links are cleaned.
+//! Which URLs stay inside Sabi Resonance and how outgoing links are cleaned.
 
 use url::Url;
 
-/// The address Sabi Gecko opens when it isn't started from a link.
+/// The address Sabi Resonance opens when it isn't started from a link.
 pub const HOME_URL: &str = "https://open.spotify.com/";
 
 /// The user agent to send, or `""` for none.

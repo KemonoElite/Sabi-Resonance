@@ -61,7 +61,7 @@
         reject(e);
       }
     });
-  /** Reports a problem to the app (shown as a toast while Sabi Gecko is new). */
+  /** Reports a problem to the app (shown as a toast while Sabi Resonance is new). */
   const report = (where, e) => {
     try {
       ensurePort().postMessage({ cmd: "log", args: { where, message: String((e && e.message) || e) } });

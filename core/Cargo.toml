@@ -1,6 +1,6 @@
 [package]
 name = "sabi-core"
-description = "Sabi Gecko's logic: settings, link rules, settings screen, back button"
+description = "Sabi Resonance's logic: settings, link rules, settings screen, back button"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

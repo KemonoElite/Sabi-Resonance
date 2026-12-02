@@ -1,10 +1,10 @@
 {
   "manifest_version": 2,
-  "name": "Sabi Gecko bridge",
+  "name": "Sabi Resonance bridge",
   "version": "1.0",
-  "description": "Connects Spotify's web player to Sabi Gecko: settings screen, back button, page scripts.",
+  "description": "Connects Spotify's web player to Sabi Resonance: settings screen, back button, page scripts.",
   "browser_specific_settings": {
-    "gecko": { "id": "bridge@sabigecko.kemonoelite" }
+    "gecko": { "id": "bridge@sabiresonance.kemonoelite" }
   },
   "permissions": [
     "nativeMessaging",

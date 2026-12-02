@@ -8,7 +8,7 @@ val sabiVersion = (findProperty("sabiVersion") as String?) ?: "0.1.0"
 val sabiVersionCode = sabiVersion.split(".").map { it.toInt() }.let { (a, b, c) -> a * 1_000_000 + b * 1_000 + c }
 
 android {
-    namespace = "io.github.kemonoelite.sabigecko"
+    namespace = "io.github.kemonoelite.sabiresonance"
     // GeckoView 161 is built against Android 17 QPR2 (API 37.2), so the app
     // must compile against at least that. AGP downloads the platform if needed.
     compileSdk {
@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.kemonoelite.sabigecko"
+        applicationId = "io.github.kemonoelite.sabiresonance"
         minSdk = 26
         targetSdk = 35
         versionCode = sabiVersionCode
@@ -54,7 +54,7 @@ android {
 
 dependencies {
     // Always the newest GeckoView release at build time: the browser engine
-    // gets security fixes every few weeks, so each Sabi Gecko release should
+    // gets security fixes every few weeks, so each Sabi Resonance release should
     // carry the latest one.
     implementation("org.mozilla.geckoview:geckoview:+")
     implementation("androidx.core:core-ktx:1.19.1")

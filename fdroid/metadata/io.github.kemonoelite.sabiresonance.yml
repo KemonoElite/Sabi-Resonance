@@ -1,0 +1,28 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Sabi Resonance is a client for Spotify, a proprietary service.
+Categories:
+  - Internet
+License: GPL-3.0-only
+AuthorName: KemonoElite
+WebSite: https://github.com/KemonoElite/sabi-resonance
+SourceCode: https://github.com/KemonoElite/sabi-resonance
+IssueTracker: https://github.com/KemonoElite/sabi-resonance/issues
+Changelog: https://github.com/KemonoElite/sabi-resonance/releases
+
+AutoName: Sabi Resonance
+Name: Sabi Resonance
+Summary: Lightweight Spotify web player with uBlock Origin built in
+Description: |-
+  Sabi Resonance shows Spotify's web player (open.spotify.com) in Mozilla's
+  GeckoView engine, with uBlock Origin built in, and the logic written in Rust.
+
+  * uBlock Origin with its filter lists, rules and element picker
+  * Spotify links open in the app; other sites open in your browser
+  * Desktop layout, immersive mode, pinch to zoom (each optional)
+
+  Needs a Spotify account. Not made or supported by Spotify, and Spotify's web
+  player isn't designed for phones, so some things may not work. Playing in the
+  background isn't supported yet.
+
+  Each release bundles the newest GeckoView and uBlock Origin.

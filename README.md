@@ -1,4 +1,4 @@
-# Sabi Gecko
+# Sabi Resonance
 
 A lightweight Android app for Spotify's web player (`open.spotify.com`), built
 on Mozilla's **GeckoView** engine with **uBlock Origin** built in, and its logic
@@ -6,7 +6,7 @@ written in **Rust**.
 
 It started as a Facebook client and now opens Spotify instead. It's a separate
 project from [Sabi](https://github.com/KemonoElite/Sabi), which uses Android's
-built-in WebView through Tauri. Sabi Gecko carries its own browser engine, so
+built-in WebView through Tauri. Sabi Resonance carries its own browser engine, so
 it can run real browser extensions.
 
 > **Not the Spotify app, and not supported by Spotify.** Spotify says its web
@@ -25,7 +25,7 @@ core/                         Rust: everything that decides something
 android/                      Kotlin shell around GeckoView
   app/src/main/java/…/        MainActivity, Effects, Prompts, Gecko, UblockActivity
   app/src/main/assets/extensions/
-    bridge/                   Sabi Gecko's own built-in extension
+    bridge/                   Sabi Resonance's own built-in extension
       content.js              page bridge, settings button and screen, back button
       background.js           runs scripts/*.js in Spotify's page
       scripts/                page scripts: theme colour, pinch-to-zoom lock
@@ -89,7 +89,7 @@ unzip -o /tmp/ublock/*.xpi -d android/app/src/main/assets/extensions/ublock
 
 Same setup as Sabi's. Once the signing secrets are in place and the first tag
 is pushed, set *Settings → Pages → Source* to the `gh-pages` branch. Then add
-<https://kemonoelite.github.io/sabi-gecko/repo> in F-Droid, Droid-ify or Neo
+<https://kemonoelite.github.io/sabi-resonance/repo> in F-Droid, Droid-ify or Neo
 Store. The fingerprint is on that page and in each release run's summary.
 
 ## Status
@@ -99,7 +99,7 @@ core's unit tests pass (`cargo test`). The Android app and the extension have
 **not** been built or run on a device since the conversion, and nothing has
 been tried against the live Spotify site. The first CI run and the first
 install will be the real test. When something on the page side fails, Sabi
-Gecko shows a toast starting with "Sabi Gecko:". A screenshot of that toast
+Resonance shows a toast starting with "Sabi Resonance:". A screenshot of that toast
 is the quickest way to get it fixed.
 
 **What changed from the Facebook version**
@@ -125,7 +125,7 @@ or long-press the app icon and pick **Settings**, which works on every page.
 **Not done yet**
 
 - Playing in the background and lock-screen controls. GeckoView needs a
-  foreground service and media notification for this; Sabi Gecko doesn't have
+  foreground service and media notification for this; Sabi Resonance doesn't have
   one, so Android may pause or stop the audio when the app is not in front.
 - Notifications, and the per-site uBlock Origin popup (its full dashboard is
   under Settings).
@@ -140,4 +140,4 @@ or long-press the app icon and pick **Settings**, which works on every page.
 
 GPL-3.0, like Sabi and Nobook, which it started from. Bundles uBlock Origin
 (GPL-3.0) and GeckoView (MPL-2.0). Spotify is a trademark of Spotify AB; Sabi
-Gecko isn't affiliated with or endorsed by Spotify.
+Resonance isn't affiliated with or endorsed by Spotify.

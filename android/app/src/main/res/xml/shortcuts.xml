@@ -9,8 +9,8 @@
         android:shortcutShortLabel="@string/shortcut_settings"
         android:shortcutLongLabel="@string/shortcut_settings_long">
         <intent
-            android:action="io.github.kemonoelite.sabigecko.SETTINGS"
-            android:targetPackage="io.github.kemonoelite.sabigecko"
-            android:targetClass="io.github.kemonoelite.sabigecko.MainActivity" />
+            android:action="io.github.kemonoelite.sabiresonance.SETTINGS"
+            android:targetPackage="io.github.kemonoelite.sabiresonance"
+            android:targetClass="io.github.kemonoelite.sabiresonance.MainActivity" />
     </shortcut>
 </shortcuts>

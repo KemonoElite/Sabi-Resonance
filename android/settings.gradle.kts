@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "sabi-gecko"
+rootProject.name = "sabi-resonance"
 include(":app")

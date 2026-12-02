@@ -1,4 +1,4 @@
-//! The two functions Kotlin calls (`io.github.kemonoelite.sabigecko.Core`).
+//! The two functions Kotlin calls (`io.github.kemonoelite.sabiresonance.Core`).
 
 use crate::app::{App, Config, Reply};
 use jni::objects::{JClass, JString};
@@ -25,7 +25,7 @@ fn write(env: &mut JNIEnv, s: String) -> jstring {
 /// Sets up the core once per process. Takes a [`Config`] as JSON; returns
 /// `""` on success or an error message.
 #[no_mangle]
-pub extern "system" fn Java_io_github_kemonoelite_sabigecko_Core_init<'local>(
+pub extern "system" fn Java_io_github_kemonoelite_sabiresonance_Core_init<'local>(
     mut env: JNIEnv<'local>,
     _class: JClass<'local>,
     config: JString<'local>,
@@ -44,7 +44,7 @@ pub extern "system" fn Java_io_github_kemonoelite_sabigecko_Core_init<'local>(
 
 /// Runs a command; returns a [`Reply`] as JSON.
 #[no_mangle]
-pub extern "system" fn Java_io_github_kemonoelite_sabigecko_Core_call<'local>(
+pub extern "system" fn Java_io_github_kemonoelite_sabiresonance_Core_call<'local>(
     mut env: JNIEnv<'local>,
     _class: JClass<'local>,
     cmd: JString<'local>,
