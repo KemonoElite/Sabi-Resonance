@@ -1,0 +1,13 @@
+/target
+# F-Droid repo build (CI only)
+/fdroid/keystore.jks
+/fdroid/repo
+/fdroid/archive
+/fdroid/tmp
+/fdroid/icon.png
+
+# Gradle
+/android/.gradle
+/android/build
+/android/app/build
+/android/local.properties
