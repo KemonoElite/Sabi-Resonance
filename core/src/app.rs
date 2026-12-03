@@ -50,6 +50,9 @@ pub enum Effect {
     OpenExternal { url: String },
     /// Show uBlock Origin's dashboard.
     OpenUblock,
+    /// Ask Android to stop battery-optimising the app (the system's "Let the
+    /// app always run in the background?" prompt). Sent on the first launch only.
+    RequestBatteryExemption,
     Toast { text: String },
 }
 
@@ -181,10 +184,25 @@ impl App {
     }
 
     fn startup(&self) -> Reply {
-        let desktop = self.settings.get().desktop_layout;
+        let settings = self.settings.get();
+        let desktop = settings.desktop_layout;
+        let first_run = !settings.first_run_done;
+        let mut effects = vec![self.bars()];
+        if first_run {
+            // First launch after install: open the sign-in page and ask about
+            // battery optimisation. Saved right away, so later launches (and a
+            // recreated activity) open the player's home page and don't ask again.
+            self.settings.update(|s| s.first_run_done = true);
+            effects.push(Effect::RequestBatteryExemption);
+        }
         Reply::ok(
-            json!({ "desktop": desktop, "user_agent": urls::user_agent(desktop), "home": urls::HOME_URL }),
-            vec![self.bars()],
+            json!({
+                "desktop": desktop,
+                "user_agent": urls::user_agent(desktop),
+                "start": urls::start_url(first_run),
+                "first_run": first_run,
+            }),
+            effects,
         )
     }
 
@@ -317,14 +335,46 @@ mod tests {
     #[test]
     fn startup_opens_home_with_dark_bars() {
         let (a, dir) = app();
+        // The first launch has its own test; get past it.
+        call(&a, "startup", json!({}));
         let r = call(&a, "startup", json!({}));
-        assert_eq!(r["value"]["home"], "https://open.spotify.com/");
+        assert_eq!(r["value"]["start"], "https://open.spotify.com/");
+        assert_eq!(r["value"]["first_run"], false);
         assert_eq!(r["value"]["desktop"], false);
         assert_eq!(r["value"]["user_agent"], "");
         assert_eq!(r["effects"].as_array().unwrap().len(), 1);
         assert_eq!(r["effects"][0]["type"], "system_bars");
         assert_eq!(r["effects"][0]["color"], json!(0xFF121212u32 as i32));
         assert_eq!(r["effects"][0]["light"], false);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn first_launch_opens_login_and_asks_about_battery_once() {
+        let (a, dir) = app();
+        let r = call(&a, "startup", json!({}));
+        assert_eq!(r["value"]["first_run"], true);
+        assert_eq!(r["value"]["start"], urls::LOGIN_URL);
+        let types: Vec<_> = r["effects"].as_array().unwrap().iter().map(|e| e["type"].as_str().unwrap().to_owned()).collect();
+        assert_eq!(types, ["system_bars", "request_battery_exemption"]);
+
+        // Same process again (the activity was recreated): no second prompt.
+        let r = call(&a, "startup", json!({}));
+        assert_eq!(r["value"]["start"], urls::HOME_URL);
+        assert_eq!(r["effects"].as_array().unwrap().len(), 1);
+
+        // A new process (app closed and reopened): the flag was saved to disk.
+        let cfg = Config {
+            config_dir: dir.join("config"),
+            identifier: "io.github.kemonoelite.sabiresonance".into(),
+            version: "0.1.0".into(),
+            locale: "en-US".into(),
+        };
+        let reopened = App::new(cfg);
+        let r = serde_json::to_value(reopened.handle("startup", json!({}))).unwrap();
+        assert_eq!(r["value"]["first_run"], false);
+        assert_eq!(r["value"]["start"], urls::HOME_URL);
+        assert_eq!(r["effects"].as_array().unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(dir);
     }
 

@@ -27,6 +27,8 @@ android/                      Kotlin shell around GeckoView
     bridge/                   Sabi Resonance's own built-in extension
       content.js              page bridge, settings button and screen, back button
       background.js           runs scripts/*.js in the player's page
+      shields.js              network ad blocking: ad hosts, ad audio -> silence
+      silence/                the one-second silent clip shields.js swaps ads for
       scripts/                page scripts: theme colour, ad blocking, pinch-to-zoom lock
     ublock/                   uBlock Origin (downloaded by CI, not committed)
 fdroid/                       F-Droid repo config and app listing
@@ -43,6 +45,14 @@ system bars, and file pickers.
 
 ## How it behaves
 
+- **First launch.** The first time the app opens after install it goes straight
+  to the player's sign-in page (and on to the home page once you've signed in),
+  and shows Android's "Let Sabi Resonance always run in the background?" prompt
+  so battery optimisation can be switched off. Both happen once; later launches
+  open the home page and don't ask again. A player link that opens the app
+  still takes you to that link. The prompt needs the
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission, which Google Play restricts
+  (F-Droid and sideloading are fine).
 - **Links.** Pages on the player's own domain load inside the app. The sign-in
   providers the player offers are allowed to stay in the app too, so that
   redirect-style sign-in can finish. Any other site opens in your browser.
@@ -59,24 +69,47 @@ system bars, and file pickers.
 
 ## Ad blocking
 
-Two layers, because ads come in two kinds:
+Three layers, because ads come in different kinds. Together they work the way
+Brave's Shields do: ad servers are blocked on the network, banners are hidden,
+and the audio ad's file is swapped for a one-second silent clip, so the player
+treats the ad as played and moves on.
 
 - **uBlock Origin** (built in) blocks ad and tracker requests and hides the
-  banners that the public filter lists know.
-- **`scripts/adblock.js`** (Sabi Resonance's own, switch: *Block ads* in
-  Settings, on by default) handles audio ads. They arrive in the same stream as
-  the music, so there is nothing to block on the network. The script notices
-  when the player reports an ad (the system media title, the tab title, or the
-  ad elements in the now-playing bar) and mutes the player's `<audio>` and
-  `<video>` elements until the music is back. Your own mute setting is put back
-  as it was. If the ad signal ever sticks for more than three minutes, the
-  sound comes back anyway. It also hides ad containers by name.
+  banners that the public filter lists know. It uses the same kinds of lists
+  Brave does (EasyList, EasyPrivacy, uBlock's own).
+- **`shields.js`** (Sabi Resonance's own, in the bridge's background page;
+  switch: *Block ads* in Settings, on by default) is the part uBlock Origin's
+  lists have not been catching: Spotify's audio ads. Its lists at the top name
+  Spotify's ad-only hosts, ad networks and the paths ad audio is served from.
+  Requests to ad networks are cancelled. A *media* request for ad audio is
+  answered with `silence/silence-1s.wav`, as Brave's and uBlock Origin's
+  `redirect=noop-1s` rules do, because cancelling it would leave the player
+  waiting for an ad that never loads. While the page says an ad is playing,
+  every media request to Spotify's CDNs gets the silent clip. It works on its
+  own: it doesn't need uBlock Origin to have loaded.
+- **`scripts/adblock.js`** (also behind *Block ads*) is the safety net, in the
+  page. It notices when the player reports an ad (the system media title, the tab
+  title, or the ad elements in the now-playing bar), tells `shields.js`, mutes
+  the player's `<audio>` and `<video>` elements, and jumps a playing ad that has
+  a plain web address to its end. Music is never touched: it reaches the player
+  through MediaSource (a `blob:` address). Your own mute setting is put back as
+  it was. If the ad signal ever sticks for more than three minutes, the sound
+  comes back anyway. It also hides ad containers by name.
 
-It doesn't skip or shorten an ad, it only silences it. Everything that depends
-on how the player's page looks is in the lists at the top of `adblock.js`; when
-ads get through after a site update, that is the place to adjust. The detection
-is English-leaning (a few other languages are listed) and has only been run
-against a simulated page, not the real site.
+Everything that depends on how the player serves ads or looks is in the lists at
+the top of `shields.js` and `adblock.js`; when ads get through after a site
+update, that is the place to adjust. In a debug build, `shields.js` logs every
+request it catches ("sabi shields: …"), which shows what to add. The detection is
+English-leaning (a few other languages are listed). Spotify changes how it
+serves ads from time to time, and in late 2026 Brave and uBlock Origin were
+both reported to have lost track of the web player's audio ads, so expect to
+adjust the lists. Nothing here has been run against the real player yet.
+
+**If a built-in uBlock Origin shows nothing blocked:** the app shows a
+"uBlock Origin failed to load" toast when it can't install it. Android's asset
+packager skips folders that start with `_` by default; `app/build.gradle.kts`
+turns that off so uBlock Origin keeps its `_locales`, and CI checks the APK for
+it.
 
 ## Settings
 
@@ -130,16 +163,17 @@ unzip -o /tmp/ublock/*.xpi -d android/app/src/main/assets/extensions/ublock
 
 Once the signing secrets are in place and the first tag is pushed, set
 *Settings → Pages → Source* to the `gh-pages` branch. Then add
-<https://kemonoelite.github.io/Sabi-Resonance/repo/> in F-Droid, Droid-ify or Neo
+<https://kemonoelite.github.io/sabi-resonance/repo> in F-Droid, Droid-ify or Neo
 Store. The fingerprint is on that page and in each release run's summary.
 
 ## Status
 
 The Rust core's unit tests pass (`cargo test`). The Android app and the
 extension have **not** been built or run on a device yet, and nothing has been
-tried against the live player. That includes `adblock.js`: its logic was
-exercised against a simulated page, but its list of page markers is unconfirmed
-until it has run on the real player. The first CI run and the first install
+tried against the live player. That includes `adblock.js` and `shields.js`:
+their logic was exercised against simulated pages and requests, but their lists
+of page markers, hosts and ad-audio paths are unconfirmed until they have run on
+the real player. The first CI run and the first install
 will be the real test.
 
 When something on the page side fails, Sabi Resonance shows a toast starting
@@ -151,6 +185,8 @@ fixed.
 - Playing in the background and lock-screen controls. GeckoView needs a
   foreground service and media notification for this; Sabi Resonance doesn't have
   one, so Android may pause or stop the audio when the app is not in front.
+  (Turning off battery optimisation on first launch helps, but it isn't a
+  replacement for the service.)
 - Notifications, and the per-site uBlock Origin popup (its full dashboard is
   under Settings).
 - Back button: it goes back in the page history, or exits. Nothing closes the

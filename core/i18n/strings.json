@@ -16,7 +16,7 @@
   "ublock_title": "uBlock Origin",
   "ublock_sub": "Filter lists, rules and blocked elements",
   "block_ads_title": "Block ads",
-  "block_ads_sub": "Hide ad banners and mute audio ads. uBlock Origin runs separately."
+  "block_ads_sub": "Skip audio ads, hide ad banners and block ad servers. uBlock Origin runs separately."
  },
  "ar": {
   "app_name": "Sabi",

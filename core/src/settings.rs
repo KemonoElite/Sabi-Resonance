@@ -13,15 +13,20 @@ pub struct Settings {
     pub desktop_layout: bool,
     pub immersive_mode: bool,
     pub pinch_to_zoom: bool,
-    /// Player-specific ad blocking in the page (see the bridge extension's
-    /// `scripts/adblock.js`). On by default. uBlock Origin is separate and
-    /// has its own switch in its dashboard.
+    /// Player-specific ad blocking (see the bridge extension's `shields.js`,
+    /// which blocks requests, and `scripts/adblock.js`, which works in the
+    /// page). On by default. uBlock Origin is separate and has its own switch
+    /// in its dashboard.
     pub block_ads: bool,
+    /// False until the first launch has been handled (login page opened,
+    /// battery-optimisation prompt shown). Not a switch, so it isn't in
+    /// `toggles!` and the settings screen never shows it.
+    pub first_run_done: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { desktop_layout: false, immersive_mode: false, pinch_to_zoom: false, block_ads: true }
+        Self { desktop_layout: false, immersive_mode: false, pinch_to_zoom: false, block_ads: true, first_run_done: false }
     }
 }
 

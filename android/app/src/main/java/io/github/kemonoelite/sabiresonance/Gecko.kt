@@ -32,6 +32,9 @@ object Gecko {
     /** uBlock Origin, once installed (null if it isn't in this build). */
     var ublock: WebExtension? = null
         private set
+    /** Why uBlock Origin failed to install, if it did. */
+    var ublockError: String? = null
+        private set
 
     // Pages must load only after both extensions are installed: an extension
     // installed later doesn't reach a page that's already open, and the player
@@ -82,6 +85,7 @@ object Gecko {
                 settled()
             },
             { e ->
+                ublockError = e?.message ?: e?.toString() ?: "unknown error"
                 Log.e(TAG, "uBlock Origin failed", e)
                 settled()
             },

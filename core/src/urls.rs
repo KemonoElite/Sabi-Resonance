@@ -5,6 +5,16 @@ use url::Url;
 /// The address Sabi Resonance opens when it isn't started from a link.
 pub const HOME_URL: &str = "https://open.spotify.com/";
 
+/// The sign-in page, opened on the very first launch. After signing in the
+/// player sends the user on to [`HOME_URL`] (the `continue` parameter).
+pub const LOGIN_URL: &str = "https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F";
+
+/// Where to open when Sabi Resonance isn't started from a link: the sign-in
+/// page on the first launch after install, the player's home page after that.
+pub fn start_url(first_run: bool) -> &'static str {
+    if first_run { LOGIN_URL } else { HOME_URL }
+}
+
 /// The user agent to send, or `""` for none.
 ///
 /// `""` means GeckoView sends its own Firefox user agent for the mobile or
@@ -121,6 +131,19 @@ mod tests {
         ] {
             assert_eq!(nav(u), Navigation::Allow, "{u}");
         }
+    }
+
+    #[test]
+    fn first_launch_opens_the_login_page_then_home() {
+        assert_eq!(start_url(true), LOGIN_URL);
+        assert_eq!(start_url(false), HOME_URL);
+        // The login page must load inside the app, and come back to the player.
+        let login = Url::parse(LOGIN_URL).unwrap();
+        assert_eq!(login.host_str(), Some("accounts.spotify.com"));
+        assert_eq!(classify(&login), Navigation::Allow);
+        let back: Vec<_> = login.query_pairs().filter(|(k, _)| k == "continue").collect();
+        assert_eq!(back.len(), 1);
+        assert_eq!(back[0].1, HOME_URL);
     }
 
     #[test]

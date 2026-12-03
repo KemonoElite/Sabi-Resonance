@@ -93,8 +93,11 @@ class MainActivity : ComponentActivity() {
         if (intent?.action == ACTION_SETTINGS) settingsWanted = true
 
         // Load only once the extensions are in, so the bridge reaches the page.
-        val home = start.optJSONObject("value")?.optString("home") ?: "https://open.spotify.com/"
-        val first = linkFrom(intent) ?: home
+        // The sign-in page on the first launch after install, the player's home
+        // page after that (the core decides); a player link wins over both.
+        val startUrl = start.optJSONObject("value")?.optString("start")?.takeIf { it.isNotEmpty() }
+            ?: "https://open.spotify.com/"
+        val first = linkFrom(intent) ?: startUrl
         var loaded = false
         var attached = false
         fun attachBridge() {
@@ -113,6 +116,11 @@ class MainActivity : ComponentActivity() {
             if (isDestroyed) return@whenReady
             if (Gecko.bridge == null) {
                 effects.toast("Sabi Resonance: bridge extension failed: ${Gecko.bridgeError ?: "unknown error"}")
+            }
+            // Without this, a missing or broken uBlock Origin is invisible:
+            // the player just shows ads.
+            if (Gecko.ublock == null) {
+                effects.toast("Sabi Resonance: uBlock Origin failed to load: ${Gecko.ublockError ?: "not in this build"}")
             }
             if (!loaded) {
                 load()

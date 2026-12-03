@@ -130,6 +130,15 @@
     ensurePort();
   } catch (_) {}
 
+  // ---- Network blocking (shields.js, in the background page) ----
+  // It blocks ad requests while "Block ads" is on. Tell it the setting as
+  // early as possible, and when scripts/adblock.js sees an ad start or end
+  // (it announces that with an event on the document).
+  quiet("shields", call("page_scripts").then((files) => browser.runtime.sendMessage({ shields: files.includes("adblock.js") })));
+  document.addEventListener("__sabi_ad", (e) => {
+    browser.runtime.sendMessage({ adBreak: e.detail === "1" }).catch(() => {});
+  });
+
   // ---- Page scripts ----
   const injectScripts = async () => {
     const files = await call("page_scripts");

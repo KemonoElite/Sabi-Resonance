@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Sabi Resonance bridge",
-  "version": "1.0",
-  "description": "Connects the web player to Sabi Resonance: settings screen, back button, page scripts.",
+  "version": "1.1",
+  "description": "Connects the web player to Sabi Resonance: settings screen, back button, page scripts, ad blocking.",
   "browser_specific_settings": {
     "gecko": { "id": "bridge@sabiresonance.kemonoelite" }
   },
@@ -11,10 +11,22 @@
     "nativeMessagingFromContent",
     "geckoViewAddons",
     "scripting",
+    "webRequest",
+    "webRequestBlocking",
     "*://spotify.com/*",
-    "*://*.spotify.com/*"
+    "*://*.spotify.com/*",
+    "*://*.scdn.co/*",
+    "*://*.spotifycdn.com/*",
+    "*://*.akamaized.net/*",
+    "*://*.doubleclick.net/*",
+    "*://*.googlesyndication.com/*",
+    "*://*.2mdn.net/*",
+    "*://*.adxcel.com/*",
+    "*://*.amillionads.com/*",
+    "*://*.fastly-insights.com/*"
   ],
-  "background": { "scripts": ["background.js"] },
+  "web_accessible_resources": ["silence/silence-1s.wav"],
+  "background": { "scripts": ["shields.js", "background.js"] },
   "content_scripts": [
     {
       "matches": ["*://spotify.com/*", "*://*.spotify.com/*"],

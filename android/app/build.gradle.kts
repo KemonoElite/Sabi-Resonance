@@ -37,6 +37,14 @@ android {
 
     buildFeatures { buildConfig = true }
 
+    // Android's default for assets also skips every folder whose name starts
+    // with "_" (and files starting with "."). uBlock Origin keeps all its text
+    // in `_locales`, so with the default the built-in uBlock Origin would be
+    // missing its language files. This is the default minus the "_" rule.
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+
     // Compress the native libraries inside the APK. Newer build tools store
     // them uncompressed by default (Android can then run them straight from
     // the APK), which roughly doubles the size of a GeckoView APK: libxul.so

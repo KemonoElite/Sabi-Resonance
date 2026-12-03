@@ -1,8 +1,11 @@
 package io.github.kemonoelite.sabiresonance
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import org.json.JSONObject
@@ -34,6 +37,7 @@ class Effects(private val activity: MainActivity) {
             "exit" -> activity.finishAffinity()
             "open_external" -> openExternal(e.getString("url"))
             "open_ublock" -> activity.startActivity(Intent(activity, UblockActivity::class.java))
+            "request_battery_exemption" -> requestBatteryExemption()
             "toast" -> toast(e.getString("text"))
             else -> Log.w(TAG, "unknown effect: $e")
         }
@@ -46,6 +50,29 @@ class Effects(private val activity: MainActivity) {
             activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {
             toast(Core.text("not_supported"))
+        }
+    }
+
+    /**
+     * Shows Android's "Let Sabi Resonance always run in the background?"
+     * prompt, unless battery optimisation is already off for the app. If this
+     * device has no such prompt, opens the battery-optimisation list instead.
+     * (Needs REQUEST_IGNORE_BATTERY_OPTIMIZATIONS in the manifest.)
+     */
+    @SuppressLint("BatteryLife")
+    private fun requestBatteryExemption() {
+        val power = activity.getSystemService(PowerManager::class.java)
+        if (power?.isIgnoringBatteryOptimizations(activity.packageName) == true) return
+        try {
+            activity.startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${activity.packageName}")),
+            )
+        } catch (noPrompt: ActivityNotFoundException) {
+            try {
+                activity.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (noList: ActivityNotFoundException) {
+                Log.w(TAG, "no battery optimisation screen on this device", noList)
+            }
         }
     }
 
