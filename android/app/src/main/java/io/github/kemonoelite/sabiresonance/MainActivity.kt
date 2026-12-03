@@ -26,7 +26,7 @@ import org.mozilla.geckoview.WebExtension
 import java.util.concurrent.Executors
 
 /**
- * Spotify's web player in GeckoView. Asks the Rust core what to do at every
+ * The web player in GeckoView. Asks the Rust core what to do at every
  * step and runs the effects it returns (see Effects).
  */
 class MainActivity : ComponentActivity() {
@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    /** A Spotify link Sabi Resonance was opened with. */
+    /** A player link Sabi Resonance was opened with. */
     private fun linkFrom(intent: Intent?): String? {
         val url = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString ?: return null
         return url.takeIf { Core.run("classify", JSONObject().put("url", it)).optString("value") == "allow" }
@@ -301,11 +301,11 @@ class MainActivity : ComponentActivity() {
         }
 
         override fun onPageStop(session: GeckoSession, success: Boolean) {
-            // The bridge connects as soon as a Spotify page starts; if it
+            // The bridge connects as soon as a player page starts; if it
             // hasn't by the time the page finishes, the settings screen
             // can't work. Say so once, so it's not a silent failure.
-            val spotify = Regex("^https://([a-z0-9-]+\\.)?spotify\\.com/").containsMatchIn(pageUrl)
-            if (success && spotify && port == null && !warnedNoBridge) {
+            val onPlayer = Regex("^https://([a-z0-9-]+\\.)?spotify\\.com/").containsMatchIn(pageUrl)
+            if (success && onPlayer && port == null && !warnedNoBridge) {
                 warnedNoBridge = true
                 effects.toast("Sabi Resonance: the page bridge isn't running, so the settings screen won't work")
             }
@@ -324,7 +324,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val permissions = object : GeckoSession.PermissionDelegate {
-        // Let the player play with sound, and use DRM: Spotify's streams are
+        // Let the player play with sound, and use DRM: the player's streams are
         // Widevine-protected, so without PERMISSION_MEDIA_KEY_SYSTEM_ACCESS
         // nothing plays. Refuse everything else (notifications, location, …).
         override fun onContentPermissionRequest(session: GeckoSession, perm: ContentPermission): GeckoResult<Int> {

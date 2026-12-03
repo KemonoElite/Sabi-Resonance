@@ -1,5 +1,5 @@
 // Runs the page scripts (scripts/*.js) in the page itself ("MAIN" world),
-// where Spotify's own code runs, when the content script asks. Which ones
+// where the page's own code runs, when the content script asks. Which ones
 // run is decided by the Rust core from the settings.
 "use strict";
 

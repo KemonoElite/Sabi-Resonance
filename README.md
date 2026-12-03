@@ -1,17 +1,16 @@
 # Sabi Resonance
 
-A lightweight Android app for Spotify's web player (`open.spotify.com`), built
-on Mozilla's **GeckoView** engine with **uBlock Origin** built in, and its logic
-written in **Rust**.
+A lightweight Android app for a web music player, built on Mozilla's
+**GeckoView** engine with **uBlock Origin** built in, and its logic written in
+**Rust**.
 
-It started as a Facebook client and now opens Spotify instead. It's a separate
-project from [Sabi](https://github.com/KemonoElite/Sabi), which uses Android's
-built-in WebView through Tauri. Sabi Resonance carries its own browser engine, so
-it can run real browser extensions.
+Sabi Resonance carries its own browser engine instead of using Android's
+built-in WebView, so it can run real browser extensions.
 
-> **Not the Spotify app, and not supported by Spotify.** Spotify says its web
-> player isn't meant for phones. It needs a Spotify account (Premium for
-> full-length, on-demand playback), and it may not work in every region or at
+> **Unofficial app.** Sabi Resonance opens the player's website. It isn't the
+> service's own app and isn't supported by the service. You need an account
+> (a paid plan may be required for full-length, on-demand playback), the web
+> player isn't designed for phones, and it may not work in every region or at
 > all times. See [Status](#status) before relying on it.
 
 ## How it fits together
@@ -27,7 +26,7 @@ android/                      Kotlin shell around GeckoView
   app/src/main/assets/extensions/
     bridge/                   Sabi Resonance's own built-in extension
       content.js              page bridge, settings button and screen, back button
-      background.js           runs scripts/*.js in Spotify's page
+      background.js           runs scripts/*.js in the player's page
       scripts/                page scripts: theme colour, ad blocking, pinch-to-zoom lock
     ublock/                   uBlock Origin (downloaded by CI, not committed)
 fdroid/                       F-Droid repo config and app listing
@@ -41,6 +40,48 @@ browser*. The Kotlin side carries those out and decides nothing itself.
 
 Kotlin is only needed where Android requires it: GeckoView, the window and
 system bars, and file pickers.
+
+## How it behaves
+
+- **Links.** Pages on the player's own domain load inside the app. The sign-in
+  providers the player offers are allowed to stay in the app too, so that
+  redirect-style sign-in can finish. Any other site opens in your browser.
+- **DRM.** The player needs DRM (Widevine), so the app allows GeckoView's DRM
+  permission request (`PERMISSION_MEDIA_KEY_SYSTEM_ACCESS`). Everything else a
+  page asks for is refused.
+- **User agent.** No override: GeckoView's own Firefox user agent is sent
+  (`core/src/urls.rs`).
+- **Desktop layout** is **off** by default and never switches on by itself on
+  tablets or in landscape. Community reports say the desktop site can reload in
+  a loop in Android browsers. It's still a switch in Settings.
+- **uBlock Origin** is built in, with its own switch and lists in its dashboard
+  (Settings → uBlock Origin).
+
+## Ad blocking
+
+Two layers, because ads come in two kinds:
+
+- **uBlock Origin** (built in) blocks ad and tracker requests and hides the
+  banners that the public filter lists know.
+- **`scripts/adblock.js`** (Sabi Resonance's own, switch: *Block ads* in
+  Settings, on by default) handles audio ads. They arrive in the same stream as
+  the music, so there is nothing to block on the network. The script notices
+  when the player reports an ad (the system media title, the tab title, or the
+  ad elements in the now-playing bar) and mutes the player's `<audio>` and
+  `<video>` elements until the music is back. Your own mute setting is put back
+  as it was. If the ad signal ever sticks for more than three minutes, the
+  sound comes back anyway. It also hides ad containers by name.
+
+It doesn't skip or shorten an ad, it only silences it. Everything that depends
+on how the player's page looks is in the lists at the top of `adblock.js`; when
+ads get through after a site update, that is the place to adjust. The detection
+is English-leaning (a few other languages are listed) and has only been run
+against a simulated page, not the real site.
+
+## Settings
+
+Use the gear button in the top right corner of the home page, or long-press the
+app icon and pick **Settings**, which works on every page.
 
 ## Building
 
@@ -87,65 +128,23 @@ unzip -o /tmp/ublock/*.xpi -d android/app/src/main/assets/extensions/ublock
 
 ## F-Droid repo
 
-Same setup as Sabi's. Once the signing secrets are in place and the first tag
-is pushed, set *Settings → Pages → Source* to the `gh-pages` branch. Then add
+Once the signing secrets are in place and the first tag is pushed, set
+*Settings → Pages → Source* to the `gh-pages` branch. Then add
 <https://kemonoelite.github.io/sabi-resonance/repo> in F-Droid, Droid-ify or Neo
 Store. The fingerprint is on that page and in each release run's summary.
 
 ## Status
 
-This is the first Spotify version, converted from the Facebook one. The Rust
-core's unit tests pass (`cargo test`). The Android app and the extension have
-**not** been built or run on a device since the conversion, and nothing has
-been tried against the live Spotify site. That includes `adblock.js`: its
-logic was exercised against a simulated page, but its list of Spotify page
-markers is unconfirmed until it has run on the real player. The first CI run and the first
-install will be the real test. When something on the page side fails, Sabi
-Resonance shows a toast starting with "Sabi Resonance:". A screenshot of that toast
-is the quickest way to get it fixed.
+The Rust core's unit tests pass (`cargo test`). The Android app and the
+extension have **not** been built or run on a device yet, and nothing has been
+tried against the live player. That includes `adblock.js`: its logic was
+exercised against a simulated page, but its list of page markers is unconfirmed
+until it has run on the real player. The first CI run and the first install
+will be the real test.
 
-**What changed from the Facebook version**
-
-- Home page, link rules and the bridge extension now target `spotify.com`.
-  Sign-in through Google, Apple or Facebook is allowed to stay in the app so
-  that redirect-style sign-in can finish; any other site opens in your browser.
-- The player needs DRM (Widevine), so the app now allows GeckoView's DRM
-  permission request (`PERMISSION_MEDIA_KEY_SYSTEM_ACCESS`). Everything else a
-  page asks for is still refused.
-- No user-agent override: GeckoView's own Firefox user agent is sent
-  (`core/src/urls.rs`). The Facebook version pretended to be Chrome.
-- Desktop layout is **off** by default and no longer switches on by itself on
-  tablets or in landscape. Community reports say Spotify's desktop site can
-  reload in a loop in Android browsers. It's still a switch in Settings.
-- Removed: everything specific to Facebook's pages (feed filters, reels seek
-  bar, its ad-post blocking script) and the media download and clipboard code.
-  uBlock Origin is still built in, and Spotify has its own ad blocking now
-  (see "Ad blocking" below).
-
-**Ad blocking**
-
-Two layers, because Spotify's ads come in two kinds:
-
-- **uBlock Origin** (built in) blocks ad and tracker requests and hides the
-  banners that the public filter lists know. It has its own switch and lists in
-  its dashboard (Settings → uBlock Origin).
-- **`scripts/adblock.js`** (Sabi Resonance's own, switch: *Block ads* in
-  Settings, on by default) handles audio ads. They arrive in the same stream as
-  the music, so there is nothing to block on the network. The script notices
-  when the player reports an ad (the system media title, the tab title, or the
-  ad elements in the now-playing bar) and mutes the player's `<audio>` and
-  `<video>` elements until the music is back. Your own mute setting is put back
-  as it was. If the ad signal ever sticks for more than three minutes, the
-  sound comes back anyway. It also hides ad containers by name.
-
-It doesn't skip or shorten an ad, it only silences it. Everything that depends
-on how Spotify's page looks is in the lists at the top of `adblock.js`; when
-ads get through after a Spotify update, that is the place to adjust. The
-detection is English-leaning (a few other languages are listed) and has only
-been run against a simulated page, not the real site.
-
-**Settings:** the gear button in the top right corner of Spotify's home page,
-or long-press the app icon and pick **Settings**, which works on every page.
+When something on the page side fails, Sabi Resonance shows a toast starting
+with "Sabi Resonance:". A screenshot of that toast is the quickest way to get it
+fixed.
 
 **Not done yet**
 
@@ -154,8 +153,8 @@ or long-press the app icon and pick **Settings**, which works on every page.
   one, so Android may pause or stop the audio when the app is not in front.
 - Notifications, and the per-site uBlock Origin popup (its full dashboard is
   under Settings).
-- Back button: it goes back in the page history, or exits. Nothing closes
-  Spotify's own dialogs or menus first.
+- Back button: it goes back in the page history, or exits. Nothing closes the
+  player's own dialogs or menus first.
 - Sign-in flows that open a pop-up window (`window.open`) aren't handled.
   Email or username with password is the safest way to sign in.
 - If nothing plays, DRM is the first thing to check (the debug build has
@@ -163,6 +162,5 @@ or long-press the app icon and pick **Settings**, which works on every page.
 
 ## License
 
-GPL-3.0, like Sabi and Nobook, which it started from. Bundles uBlock Origin
-(GPL-3.0) and GeckoView (MPL-2.0). Spotify is a trademark of Spotify AB; Sabi
-Resonance isn't affiliated with or endorsed by Spotify.
+GPL-3.0. Bundles uBlock Origin (GPL-3.0) and GeckoView (MPL-2.0). Sabi
+Resonance isn't affiliated with or endorsed by the service it connects to.

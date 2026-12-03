@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Long-press the app icon: "Settings" opens Sabi's settings directly, on
-     any page (the gear button only shows on Spotify's home page). -->
+     any page (the gear button only shows on the home page). -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="settings"

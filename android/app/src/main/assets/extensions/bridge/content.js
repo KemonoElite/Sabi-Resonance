@@ -1,5 +1,5 @@
-// Runs at the start of every Spotify page, in the extension's own world
-// (Spotify's scripts can't see this code). It:
+// Runs at the start of every player page, in the extension's own world
+// (the page's own scripts can't see this code). It:
 //   * puts the bridge the page scripts call (ThemeBridge) into the page,
 //   * shows the settings screen that the Rust core renders,
 //   * carries out back-button steps the core decides,
@@ -16,7 +16,7 @@
   if (window.top !== window) return;
 
   const APP = "sabi";
-  const page = window.wrappedJSObject; // Spotify's side of the window
+  const page = window.wrappedJSObject; // the page's side of the window
 
   // ---- The port to the app ----
   let port = null;
@@ -116,7 +116,7 @@
     if (action.do === "close_settings") return hide();
     if (action.do === "ask_page") {
       // A page script may define backHandlerNB() to handle the press itself
-      // (close a dialog, say). None does for Spotify yet, so the answer is
+      // (close a dialog, say). None does yet, so the answer is
       // "false" and the app goes back in the history, or exits.
       let result = "false";
       try {
@@ -145,7 +145,7 @@
   };
 
   // ---- Settings button ----
-  // Spotify's page has no spot for one, so a small gear sits in the top right
+  // The page has no spot for one, so a small gear sits in the top right
   // corner of the home page. On other pages, long-press the app icon and
   // pick Settings. If the gear covers something, move it: `top` and `right`
   // below.
@@ -169,9 +169,9 @@
       gear = null;
     }
   };
-  // Spotify's home page: "/", or "/intl-xx" in some languages.
+  // The home page: "/", or "/intl-xx" in some languages.
   const isHome = () => /^\/(intl-[a-z-]+\/?)?$/i.test(location.pathname);
-  // Spotify changes pages without reloading, so look again now and then.
+  // The player changes pages without reloading, so look again now and then.
   const watchGear = () => {
     const check = () => setGear(isHome());
     check();

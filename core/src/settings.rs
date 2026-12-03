@@ -7,13 +7,13 @@ use std::sync::Mutex;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    /// Ask Spotify for its desktop site. Off by default: Spotify's web
-    /// player isn't officially supported on phones, and reports say the
+    /// Ask for the desktop site. Off by default: the web player
+    /// isn't officially supported on phones, and reports say the
     /// desktop site can fail to load in Android browsers.
     pub desktop_layout: bool,
     pub immersive_mode: bool,
     pub pinch_to_zoom: bool,
-    /// Spotify-specific ad blocking in the page (see the bridge extension's
+    /// Player-specific ad blocking in the page (see the bridge extension's
     /// `scripts/adblock.js`). On by default. uBlock Origin is separate and
     /// has its own switch in its dashboard.
     pub block_ads: bool,
@@ -124,9 +124,9 @@ mod tests {
     fn missing_and_old_fields_are_tolerated() {
         let s: Settings = serde_json::from_str(r#"{"immersive_mode":true}"#).unwrap();
         assert!(s.immersive_mode && !s.pinch_to_zoom);
-        // A settings.json left by the Facebook version keeps its shared
+        // A settings.json with keys this version no longer has keeps its shared
         // switches and ignores the rest.
-        let s: Settings = serde_json::from_str(r#"{"hide_groups":true,"revert_desktop":true,"pinch_to_zoom":true}"#).unwrap();
+        let s: Settings = serde_json::from_str(r#"{"old_key_a":true,"old_key_b":true,"pinch_to_zoom":true}"#).unwrap();
         assert!(s.pinch_to_zoom && !s.desktop_layout);
     }
 

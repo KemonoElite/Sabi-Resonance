@@ -8,10 +8,9 @@ pub const HOME_URL: &str = "https://open.spotify.com/";
 /// The user agent to send, or `""` for none.
 ///
 /// `""` means GeckoView sends its own Firefox user agent for the mobile or
-/// desktop mode, and Firefox is one of the browsers Spotify's web player
-/// supports. (The Facebook version presented itself as Chrome, because
-/// Facebook serves Firefox a different site. That reason doesn't apply here.)
-/// If a Spotify page ever needs a specific user agent, return it from here:
+/// desktop mode, and Firefox is one of the browsers the web player
+/// supports.
+/// If a page ever needs a specific user agent, return it from here:
 /// the Android side applies whatever this returns.
 pub fn user_agent(_desktop: bool) -> &'static str {
     ""
@@ -28,11 +27,10 @@ pub enum Navigation {
     Block,
 }
 
-/// Domains whose pages load inside the app (the domain and every subdomain:
-/// `open.spotify.com`, `accounts.spotify.com`, `www.spotify.com`, …).
+/// Domains whose pages load inside the app (the domain and every subdomain).
 const INTERNAL_DOMAINS: &[&str] = &["spotify.com"];
 
-/// Exact hosts of the "Continue with …" sign-in providers Spotify offers.
+/// Exact hosts of the "Continue with …" sign-in providers the player offers.
 /// Without these the redirect to the provider would open in the browser and
 /// the sign-in could never come back to the app.
 const SIGN_IN_HOSTS: &[&str] = &[
@@ -45,7 +43,7 @@ const SIGN_IN_HOSTS: &[&str] = &[
 
 /// True for pages that should load in the WebView.
 ///
-/// This checks the host, so a URL that merely *contains* `spotify.com/`
+/// This checks the host, so a URL that merely *contains* the player's domain
 /// (for example in a query string) is not internal.
 pub fn is_internal(url: &Url) -> bool {
     if !matches!(url.scheme(), "http" | "https") {
@@ -71,7 +69,7 @@ pub fn classify(url: &Url) -> Navigation {
         "about" => Navigation::Allow,
         // Nothing useful to open in another app.
         "blob" | "data" | "javascript" => Navigation::Block,
-        // Everything else (other sites, `mailto:`, `spotify:` links) goes to
+        // Everything else (other sites, `mailto:`, app-scheme links) goes to
         // whichever app handles it.
         _ => Navigation::OpenExternal(strip_tracking(url.as_str())),
     }
@@ -113,7 +111,7 @@ mod tests {
     }
 
     #[test]
-    fn spotify_pages_are_internal() {
+    fn player_pages_are_internal() {
         for u in [
             "https://open.spotify.com/",
             "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=abc",
@@ -165,7 +163,7 @@ mod tests {
             strip_tracking("https://example.com/p?a=b%20c&fbclid=1#top"),
             "https://example.com/p?a=b+c#top"
         );
-        // Not tracking: left alone, including Spotify's own share token.
+        // Not tracking: left alone, including the player's own share token.
         assert_eq!(strip_tracking("https://example.com/p?si=1&q=x"), "https://example.com/p?si=1&q=x");
     }
 

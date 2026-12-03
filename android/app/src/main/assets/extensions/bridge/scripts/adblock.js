@@ -1,4 +1,4 @@
-// Ad blocking for Spotify's web player. background.js injects this into the
+// Ad blocking for the web player. background.js injects this into the
 // page itself (the "MAIN" world) after every page load while "Block ads" is on
 // in Sabi's settings (core/src/scripts.rs decides which scripts run).
 //
@@ -10,7 +10,7 @@
 //     It silences the player while an ad plays and gives the sound back as
 //     soon as the music is back. It also hides ad containers by name.
 //
-// Spotify changes its page without notice. Everything that depends on how the
+// The player changes its page without notice. Everything that depends on how the
 // page looks is in the lists right below; when ads start getting through,
 // that is the place to look.
 
@@ -69,7 +69,8 @@
       const meta = navigator.mediaSession && navigator.mediaSession.metadata;
       if (meta && isAdTitle(meta.title)) return true;
     } catch (_) {}
-    // "Advertisement • Spotify": the part before the separator.
+    // Titles look like "Advertisement • <service name>": take the part before
+    // the separator.
     if (isAdTitle(document.title.split(/\s[•·|–—-]\s/)[0])) return true;
     return !!document.querySelector(AD_MARKERS);
   };

@@ -19,9 +19,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Spotify links. Android can't verify open.spotify.com for this
-                 app, so enable them under App info > Open by default. (The
-                 Spotify app claims these links too; only one app can have
+            <!-- Player links. Android can't verify this host for this app, so
+                 enable them under App info > Open by default. (The service's
+                 own app may claim these links too; only one app can have
                  them.) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

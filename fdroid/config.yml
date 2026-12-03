@@ -4,7 +4,7 @@
 repo_url: https://kemonoelite.github.io/Sabi-Resonance/repo
 repo_name: Sabi Resonance
 repo_description: >-
-  Sabi Resonance, a lightweight Spotify web player client with uBlock Origin. Every APK here is built from
+  Sabi Resonance, a lightweight web music player client with uBlock Origin. Every APK here is built from
   https://github.com/KemonoElite/sabi-resonance by GitHub Actions.
 repo_icon: icon.png
 

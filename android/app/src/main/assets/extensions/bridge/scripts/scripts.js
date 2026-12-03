@@ -1,7 +1,7 @@
-// Page script for Spotify's web player. background.js injects it into the
+// Page script for the web player. background.js injects it into the
 // page itself (the "MAIN" world) after every page load, before any other
 // script in this folder. It stays small on purpose: it only touches
-// Spotify's page where it has to.
+// the page where it has to.
 
 (() => {
   // content.js looks for this to tell that the scripts really run in the page.

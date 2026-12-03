@@ -30,7 +30,7 @@ pub struct Config {
     pub locale: String,
 }
 
-/// Colour of the system bars until the page says otherwise: Spotify's own
+/// Colour of the system bars until the page says otherwise: the player's own
 /// background, so the bars blend in from the first frame.
 const DEFAULT_BARS: Rgba = Rgba { r: 0x12, g: 0x12, b: 0x12, a: 255 };
 
@@ -46,7 +46,7 @@ pub enum Effect {
     Reload,
     GoBack,
     Exit,
-    /// Open in another app (browser, mail, the Spotify app, …).
+    /// Open in another app (browser, mail, the service's own app, …).
     OpenExternal { url: String },
     /// Show uBlock Origin's dashboard.
     OpenUblock,
@@ -315,7 +315,7 @@ mod tests {
     }
 
     #[test]
-    fn startup_opens_spotify_with_dark_bars() {
+    fn startup_opens_home_with_dark_bars() {
         let (a, dir) = app();
         let r = call(&a, "startup", json!({}));
         assert_eq!(r["value"]["home"], "https://open.spotify.com/");
@@ -360,7 +360,7 @@ mod tests {
         let r = call(&a, "settings_event", json!({"event": {"type": "ublock"}}));
         assert_eq!(r["effects"][0]["type"], "open_ublock");
         // An unknown key changes nothing and doesn't fail.
-        let r = call(&a, "settings_event", json!({"event": {"type": "toggle", "key": "hide_reels"}}));
+        let r = call(&a, "settings_event", json!({"event": {"type": "toggle", "key": "no_such_toggle"}}));
         assert!(r["error"].is_null());
         let r = call(&a, "settings_event", json!({"event": {"type": "apply"}}));
         assert!(r["value"].is_null());

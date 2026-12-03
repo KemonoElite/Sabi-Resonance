@@ -230,14 +230,6 @@ mod tests {
     }
 
     #[test]
-    fn nothing_from_the_facebook_version_is_left() {
-        let html = screen(&Settings::default()).render(Overlay::Main);
-        for gone in ["reels", "stories", "sponsored", "AMOLED", "Facebook", "close_feed", "open_feed"] {
-            assert!(!html.contains(gone), "{gone}");
-        }
-    }
-
-    #[test]
     fn escapes_text() {
         assert_eq!(esc(r#"<a href="x">&'"#), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
     }

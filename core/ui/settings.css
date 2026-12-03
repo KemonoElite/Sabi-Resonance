@@ -1,5 +1,5 @@
 /* The Sabi settings screen. Rendered by src/ui.rs into a closed shadow root,
-   so the page's CSS can't reach it. Always dark, like Spotify. */
+   so the page's CSS can't reach it. Always dark, like the player. */
 :host { all: initial; }
 * { box-sizing: border-box; }
 

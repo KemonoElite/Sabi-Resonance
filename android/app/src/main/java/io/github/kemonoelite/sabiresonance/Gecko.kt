@@ -34,7 +34,7 @@ object Gecko {
         private set
 
     // Pages must load only after both extensions are installed: an extension
-    // installed later doesn't reach a page that's already open, and Spotify
+    // installed later doesn't reach a page that's already open, and the player
     // is one long-lived page, so the bridge would never run.
     private var waiting = 2
     private val readyCallbacks = mutableListOf<() -> Unit>()
