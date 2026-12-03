@@ -13,11 +13,15 @@ pub struct Settings {
     pub desktop_layout: bool,
     pub immersive_mode: bool,
     pub pinch_to_zoom: bool,
+    /// Spotify-specific ad blocking in the page (see the bridge extension's
+    /// `scripts/adblock.js`). On by default. uBlock Origin is separate and
+    /// has its own switch in its dashboard.
+    pub block_ads: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { desktop_layout: false, immersive_mode: false, pinch_to_zoom: false }
+        Self { desktop_layout: false, immersive_mode: false, pinch_to_zoom: false, block_ads: true }
     }
 }
 
@@ -44,7 +48,7 @@ macro_rules! toggles {
     };
 }
 
-toggles!(desktop_layout, immersive_mode, pinch_to_zoom);
+toggles!(desktop_layout, immersive_mode, pinch_to_zoom, block_ads);
 
 /// Settings plus where they're saved.
 pub struct SettingsStore {
@@ -95,6 +99,16 @@ mod tests {
     fn defaults_are_the_phone_friendly_ones() {
         let s = Settings::default();
         assert!(!s.desktop_layout && !s.immersive_mode && !s.pinch_to_zoom);
+    }
+
+    #[test]
+    fn ad_blocking_is_on_by_default_and_for_old_settings_files() {
+        assert!(Settings::default().block_ads);
+        // A settings.json saved before the switch existed gets the default.
+        let s: Settings = serde_json::from_str(r#"{"immersive_mode":true}"#).unwrap();
+        assert!(s.block_ads);
+        let s: Settings = serde_json::from_str(r#"{"block_ads":false}"#).unwrap();
+        assert!(!s.block_ads);
     }
 
     #[test]

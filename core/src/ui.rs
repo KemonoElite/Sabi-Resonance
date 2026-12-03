@@ -91,6 +91,7 @@ mod icon {
     pub const ZOOM: &str = "M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm.5-7H9v2H7v1h2v2h1v-2h2V9h-2z";
     pub const DESKTOP: &str = "M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z";
     pub const FULLSCREEN: &str = "M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z";
+    pub const BLOCK: &str = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z";
     pub const BOLT: &str = "M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.97 17.55 11 21 11 21z";
 }
 
@@ -103,7 +104,10 @@ enum Item {
 }
 
 const MAIN: &[&[Item]] = &[
-    &[Item::Link { event: "ublock", icon: icon::FILTER, title: "ublock_title", sub: "ublock_sub" }],
+    &[
+        Item::Toggle { key: "block_ads", icon: icon::BLOCK, title: "block_ads_title", sub: "block_ads_sub" },
+        Item::Link { event: "ublock", icon: icon::FILTER, title: "ublock_title", sub: "ublock_sub" },
+    ],
     &[
         Item::Toggle { key: "pinch_to_zoom", icon: icon::ZOOM, title: "pinch_to_zoom_title", sub: "use_two_fingers_to_zoom_in_or_out" },
         Item::Toggle { key: "desktop_layout", icon: icon::DESKTOP, title: "desktop_layout_title", sub: "force_desktop_layout_may_not_be_suitable_for_smaller_display" },
@@ -208,10 +212,12 @@ mod tests {
     fn renders_all_rows() {
         let s = Settings::default();
         let html = screen(&s).render(Overlay::Main);
-        assert_eq!(html.matches(r#"data-event="toggle""#).count(), 3);
+        assert_eq!(html.matches(r#"data-event="toggle""#).count(), 4);
         assert!(html.contains("Sabi settings") && html.contains("id | v0.1.0"));
         assert!(html.contains(r#"data-event="ublock""#) && html.contains("uBlock Origin"));
         assert!(html.contains(r#"data-key="desktop_layout" role="switch" aria-checked="false""#));
+        // Ad blocking is on out of the box.
+        assert!(html.contains(r#"data-key="block_ads" role="switch" aria-checked="true""#));
         assert!(screen(&s).render(Overlay::Closed).is_empty());
     }
 

@@ -28,7 +28,7 @@ android/                      Kotlin shell around GeckoView
     bridge/                   Sabi Resonance's own built-in extension
       content.js              page bridge, settings button and screen, back button
       background.js           runs scripts/*.js in Spotify's page
-      scripts/                page scripts: theme colour, pinch-to-zoom lock
+      scripts/                page scripts: theme colour, ad blocking, pinch-to-zoom lock
     ublock/                   uBlock Origin (downloaded by CI, not committed)
 fdroid/                       F-Droid repo config and app listing
 icons/                        app icon (SVG master)
@@ -97,7 +97,9 @@ Store. The fingerprint is on that page and in each release run's summary.
 This is the first Spotify version, converted from the Facebook one. The Rust
 core's unit tests pass (`cargo test`). The Android app and the extension have
 **not** been built or run on a device since the conversion, and nothing has
-been tried against the live Spotify site. The first CI run and the first
+been tried against the live Spotify site. That includes `adblock.js`: its
+logic was exercised against a simulated page, but its list of Spotify page
+markers is unconfirmed until it has run on the real player. The first CI run and the first
 install will be the real test. When something on the page side fails, Sabi
 Resonance shows a toast starting with "Sabi Resonance:". A screenshot of that toast
 is the quickest way to get it fixed.
@@ -116,8 +118,31 @@ is the quickest way to get it fixed.
   tablets or in landscape. Community reports say Spotify's desktop site can
   reload in a loop in Android browsers. It's still a switch in Settings.
 - Removed: everything specific to Facebook's pages (feed filters, reels seek
-  bar, ad-post blocking script) and the media download and clipboard code.
-  uBlock Origin is still built in.
+  bar, its ad-post blocking script) and the media download and clipboard code.
+  uBlock Origin is still built in, and Spotify has its own ad blocking now
+  (see "Ad blocking" below).
+
+**Ad blocking**
+
+Two layers, because Spotify's ads come in two kinds:
+
+- **uBlock Origin** (built in) blocks ad and tracker requests and hides the
+  banners that the public filter lists know. It has its own switch and lists in
+  its dashboard (Settings → uBlock Origin).
+- **`scripts/adblock.js`** (Sabi Resonance's own, switch: *Block ads* in
+  Settings, on by default) handles audio ads. They arrive in the same stream as
+  the music, so there is nothing to block on the network. The script notices
+  when the player reports an ad (the system media title, the tab title, or the
+  ad elements in the now-playing bar) and mutes the player's `<audio>` and
+  `<video>` elements until the music is back. Your own mute setting is put back
+  as it was. If the ad signal ever sticks for more than three minutes, the
+  sound comes back anyway. It also hides ad containers by name.
+
+It doesn't skip or shorten an ad, it only silences it. Everything that depends
+on how Spotify's page looks is in the lists at the top of `adblock.js`; when
+ads get through after a Spotify update, that is the place to adjust. The
+detection is English-leaning (a few other languages are listed) and has only
+been run against a simulated page, not the real site.
 
 **Settings:** the gear button in the top right corner of Spotify's home page,
 or long-press the app icon and pick **Settings**, which works on every page.

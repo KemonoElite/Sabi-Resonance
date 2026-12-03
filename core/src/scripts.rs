@@ -12,6 +12,7 @@ struct Script {
 /// `scripts.js` defines helpers the others use, so it goes first.
 const SCRIPTS: &[Script] = &[
     Script { file: "scripts.js", enabled: |_| true },
+    Script { file: "adblock.js", enabled: |s| s.block_ads },
     // This script *disables* pinch-to-zoom, so it runs when zoom is off.
     Script { file: "pinch_to_zoom.js", enabled: |s| !s.pinch_to_zoom },
 ];
@@ -29,9 +30,15 @@ mod tests {
     #[test]
     fn picks_scripts_from_settings() {
         let off = Settings { pinch_to_zoom: false, ..Default::default() };
-        assert_eq!(enabled(&off), ["scripts.js", "pinch_to_zoom.js"]);
+        assert_eq!(enabled(&off), ["scripts.js", "adblock.js", "pinch_to_zoom.js"]);
         let on = Settings { pinch_to_zoom: true, ..Default::default() };
-        assert_eq!(enabled(&on), ["scripts.js"]);
+        assert_eq!(enabled(&on), ["scripts.js", "adblock.js"]);
+    }
+
+    #[test]
+    fn the_adblock_script_follows_its_switch() {
+        let off = Settings { block_ads: false, pinch_to_zoom: true, ..Default::default() };
+        assert_eq!(enabled(&off), ["scripts.js"]);
     }
 
     #[test]

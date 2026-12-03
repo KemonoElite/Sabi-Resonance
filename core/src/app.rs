@@ -398,9 +398,13 @@ mod tests {
     fn page_scripts_follow_settings() {
         let (a, _) = app();
         let files = call(&a, "page_scripts", json!({}))["value"].clone();
-        assert_eq!(files, json!(["scripts.js", "pinch_to_zoom.js"]));
+        assert_eq!(files, json!(["scripts.js", "adblock.js", "pinch_to_zoom.js"]));
         call(&a, "settings_open", json!({}));
         call(&a, "settings_event", json!({"event": {"type": "toggle", "key": "pinch_to_zoom"}}));
+        let files = call(&a, "page_scripts", json!({}))["value"].clone();
+        assert_eq!(files, json!(["scripts.js", "adblock.js"]));
+        // Switching ad blocking off drops its script from the next page load.
+        call(&a, "settings_event", json!({"event": {"type": "toggle", "key": "block_ads"}}));
         let files = call(&a, "page_scripts", json!({}))["value"].clone();
         assert_eq!(files, json!(["scripts.js"]));
     }

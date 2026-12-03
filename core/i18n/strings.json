@@ -14,7 +14,9 @@
   "sabi_settings": "Sabi settings",
   "not_supported": "Not supported",
   "ublock_title": "uBlock Origin",
-  "ublock_sub": "Filter lists, rules and blocked elements"
+  "ublock_sub": "Filter lists, rules and blocked elements",
+  "block_ads_title": "Block ads",
+  "block_ads_sub": "Hide ad banners and mute audio ads. uBlock Origin runs separately."
  },
  "ar": {
   "app_name": "Sabi",
