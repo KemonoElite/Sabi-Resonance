@@ -1,7 +1,10 @@
 package io.github.kemonoelite.sabiresonance
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -10,6 +13,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -45,6 +49,13 @@ class MainActivity : ComponentActivity() {
     private var fullScreen = false
     /** The bridge on the current page (null on pages without it). */
     private var port: WebExtension.Port? = null
+
+    // Android 13+ hides the playback notification (and its lock-screen
+    // controls) until the user allows notifications. Asked once, when the
+    // player first starts playing (see askForNotifications).
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { Playback.changed() }
+    private var askedForNotifications = false
 
     private var barColor = Color.BLACK
     private var lightBars = false
@@ -86,6 +97,8 @@ class MainActivity : ComponentActivity() {
         session.contentDelegate = content
         session.permissionDelegate = permissions
         session.promptDelegate = prompts
+        // Keeps the app alive and shows the media notification while it plays.
+        session.setMediaSessionDelegate(PlaybackDelegate(applicationContext) { askForNotifications() })
         session.open(runtime)
         geckoView.setSession(session)
 
@@ -145,8 +158,27 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        // The player lives in this activity's session, so without it there is
+        // nothing left to keep alive.
+        Playback.reset()
+        PlaybackService.stop(this)
         session.close()
         super.onDestroy()
+    }
+
+    /**
+     * Leaves the app. While audio is playing the app goes to the background
+     * and keeps playing (the service is holding it); otherwise it closes.
+     */
+    fun leave() {
+        if (Playback.playing) moveTaskToBack(true) else finishAffinity()
+    }
+
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT < 33 || askedForNotifications) return
+        askedForNotifications = true
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     /** A player link Sabi Resonance was opened with. */
@@ -228,7 +260,7 @@ class MainActivity : ComponentActivity() {
         val p = port
         if (p == null) {
             // No bridge on this page (an error page, say): plain back.
-            if (canGoBack) session.goBack() else finish()
+            if (canGoBack) session.goBack() else leave()
             return
         }
         p.postMessage(JSONObject().put("event", "back").put("action", action))

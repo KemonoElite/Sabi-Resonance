@@ -22,7 +22,8 @@ core/                         Rust: everything that decides something
   src/urls.rs                 which links stay in the app, link cleaning
   src/jni_api.rs              the two functions Kotlin calls
 android/                      Kotlin shell around GeckoView
-  app/src/main/java/…/        MainActivity, Effects, Prompts, Gecko, UblockActivity
+  app/src/main/java/…/        MainActivity, Effects, Prompts, Gecko, UblockActivity,
+                              Playback, PlaybackService (background playback)
   app/src/main/assets/extensions/
     bridge/                   Sabi Resonance's own built-in extension
       content.js              page bridge, settings button and screen, back button
@@ -41,7 +42,7 @@ effects, such as *colour the bars*, *go back* or *open this link in the
 browser*. The Kotlin side carries those out and decides nothing itself.
 
 Kotlin is only needed where Android requires it: GeckoView, the window and
-system bars, and file pickers.
+system bars, file pickers, and the foreground service for background playback.
 
 ## How it behaves
 
@@ -53,6 +54,21 @@ system bars, and file pickers.
   still takes you to that link. The prompt needs the
   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission, which Google Play restricts
   (F-Droid and sideloading are fine).
+- **Background playback.** When the player starts playing, a foreground service
+  (`PlaybackService`, type `mediaPlayback`) starts and shows a media
+  notification: track and artist, previous, play/pause, next and stop. The same
+  media session puts controls on the lock screen and takes headset and
+  Bluetooth buttons. While audio plays the service holds a CPU and a Wi-Fi lock
+  so the stream doesn't stall with the screen off; both are released when it
+  pauses. The service stops from the notification's Stop button, 15 seconds
+  after the player's media session has ended, or when the app is closed.
+  Pressing Back to leave while audio plays sends the app to the background
+  instead of closing it. On Android 13 and later the app asks to allow
+  notifications the first time something plays; if you say no, playback still
+  continues in the background, but the notification and lock-screen controls
+  stay hidden. Needs the `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS`, `WAKE_LOCK` and
+  `ACCESS_WIFI_STATE` permissions.
 - **Links.** Pages on the player's own domain load inside the app. The sign-in
   providers the player offers are allowed to stay in the app too, so that
   redirect-style sign-in can finish. Any other site opens in your browser.
@@ -182,11 +198,8 @@ fixed.
 
 **Not done yet**
 
-- Playing in the background and lock-screen controls. GeckoView needs a
-  foreground service and media notification for this; Sabi Resonance doesn't have
-  one, so Android may pause or stop the audio when the app is not in front.
-  (Turning off battery optimisation on first launch helps, but it isn't a
-  replacement for the service.)
+- Album art and a seek bar in the media notification: the player's artwork and
+  playback position aren't read yet.
 - Notifications, and the per-site uBlock Origin popup (its full dashboard is
   under Settings).
 - Back button: it goes back in the page history, or exits. Nothing closes the

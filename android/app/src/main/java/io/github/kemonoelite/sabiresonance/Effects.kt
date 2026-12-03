@@ -34,7 +34,7 @@ class Effects(private val activity: MainActivity) {
             "user_agent" -> activity.setDesktop(e.getBoolean("desktop"), e.optString("ua"))
             "reload" -> activity.session.reload()
             "go_back" -> activity.session.goBack()
-            "exit" -> activity.finishAffinity()
+            "exit" -> activity.leave()
             "open_external" -> openExternal(e.getString("url"))
             "open_ublock" -> activity.startActivity(Intent(activity, UblockActivity::class.java))
             "request_battery_exemption" -> requestBatteryExemption()

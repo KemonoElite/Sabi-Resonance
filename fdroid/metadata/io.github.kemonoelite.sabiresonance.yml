@@ -18,10 +18,10 @@ Description: |-
 
   * uBlock Origin with its filter lists, rules and element picker
   * Player links open in the app; other sites open in your browser
+  * Keeps playing in the background, with media controls on the lock screen
   * Desktop layout, immersive mode, pinch to zoom (each optional)
 
   Needs an account with the service. Not made or supported by the service, and
-  its web player isn't designed for phones, so some things may not work. Playing in the
-  background isn't supported yet.
+  its web player isn't designed for phones, so some things may not work.
 
   Each release bundles the newest GeckoView and uBlock Origin.
