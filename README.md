@@ -130,7 +130,7 @@ unzip -o /tmp/ublock/*.xpi -d android/app/src/main/assets/extensions/ublock
 
 Once the signing secrets are in place and the first tag is pushed, set
 *Settings → Pages → Source* to the `gh-pages` branch. Then add
-<https://kemonoelite.github.io/sabi-resonance/repo> in F-Droid, Droid-ify or Neo
+<https://kemonoelite.github.io/Sabi-Resonance/repo/> in F-Droid, Droid-ify or Neo
 Store. The fingerprint is on that page and in each release run's summary.
 
 ## Status
