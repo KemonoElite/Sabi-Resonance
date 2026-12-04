@@ -153,13 +153,176 @@
     if (!running) report("page scripts", `sent ${files.length} but they aren't running in the page`);
   };
 
-  // ---- Settings button ----
-  // The page has no spot for one, so a small gear sits in the top right
-  // corner of the home page. On other pages, long-press the app icon and
-  // pick Settings. If the gear covers something, move it: `top` and `right`
-  // below.
-  const GEAR_SVG =
-    '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.586 2.586A2 2 0 0 1 11 2h2a2 2 0 0 1 2 2v.089l.473.196.063-.063a2.002 2.002 0 0 1 2.828 0l1.414 1.414a2 2 0 0 1 0 2.827l-.063.064.196.473H20a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.089l-.196.473.063.063a2.002 2.002 0 0 1 0 2.828l-1.414 1.414a2 2 0 0 1-2.828 0l-.063-.063-.473.196V20a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.089l-.473-.196-.063.063a2.002 2.002 0 0 1-2.828 0l-1.414-1.414a2 2 0 0 1 0-2.827l.063-.064L4.089 15H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09l.195-.473-.063-.063a2 2 0 0 1 0-2.828l1.414-1.414a2 2 0 0 1 2.827 0l.064.063L9 4.089V4a2 2 0 0 1 .586-1.414ZM8 12a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"/></svg>';
+  // ---- Settings tab, and the player's own promotions ----
+  // The player has no spot for Sabi's settings, so Sabi takes over the last tab
+  // of its bottom bar (the one that offers "Get App"): it becomes "Settings".
+  // Pages without that bar (the desktop layout, say) get a small gear in the top
+  // right corner of the home page instead. On other pages, long-press the app
+  // icon and pick Settings. The upsell card on the home page is hidden here too.
+  //
+  // The player changes its page without notice and gives its elements generated
+  // class names, so none of this uses class names: it finds things by what they
+  // are (links, buttons, where they sit). If it stops matching, the lists and
+  // rules right here are the place to look. When unsure it does nothing: a
+  // leftover promotion is better than a missing part of the player.
+
+  // The tabs the bottom bar keeps: home, search, library. Matched by the path of
+  // their link, which is the same in every language.
+  const KEPT_TABS = /^\/(intl-[a-z-]+\/?)?$|^\/(intl-[a-z-]+\/)?(search|collection|library)(\/|$)/i;
+  // Links to the paid plan's pages: the upsell card on the home page has some.
+  const PROMO_LINKS = 'a[href*="/premium"]';
+  // A link to any of these is real content, so it is never part of the card.
+  const CONTENT_LINKS = [
+    "playlist", "album", "artist", "track", "show", "episode", "user", "genre",
+  ].map((kind) => `a[href*="/${kind}/"]`).join(",");
+
+  const GEAR_PATH =
+    "M9.586 2.586A2 2 0 0 1 11 2h2a2 2 0 0 1 2 2v.089l.473.196.063-.063a2.002 2.002 0 0 1 2.828 0l1.414 1.414a2 2 0 0 1 0 2.827l-.063.064.196.473H20a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.089l-.196.473.063.063a2.002 2.002 0 0 1 0 2.828l-1.414 1.414a2 2 0 0 1-2.828 0l-.063-.063-.473.196V20a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.089l-.473-.196-.063.063a2.002 2.002 0 0 1-2.828 0l-1.414-1.414a2 2 0 0 1 0-2.827l.063-.064L4.089 15H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09l.195-.473-.063-.063a2 2 0 0 1 0-2.828l1.414-1.414a2 2 0 0 1 2.827 0l.064.063L9 4.089V4a2 2 0 0 1 .586-1.414ZM8 12a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z";
+  const gearSvg = (size, fill) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="${GEAR_PATH}"/></svg>`;
+
+  const TAB = "data-sabi-tab"; // marks the tab Sabi added
+  const GONE = "data-sabi-hidden"; // marks what Sabi hid
+  const conceal = (el) => {
+    if (el.getAttribute(GONE) === null) el.setAttribute(GONE, "");
+    if (el.style.display !== "none") el.style.setProperty("display", "none", "important");
+  };
+
+  // The label comes from the core (it knows the language); this is until it does.
+  let navLabel = "Settings";
+  quiet("label", call("text", { key: "nav_settings" }).then((t) => { if (t && t !== "nav_settings") navLabel = t; }));
+
+  // -- The bottom bar --
+  const isKept = (el) =>
+    el.matches("a[href]") ? KEPT_TABS.test(el.pathname) : [...el.querySelectorAll("a[href]")].some((a) => KEPT_TABS.test(a.pathname));
+
+  // The bar is the element whose children are the tabs: a few of them, at the
+  // bottom of the screen, at least two of them the kept ones.
+  let bar = null;
+  const findBar = () => {
+    if (bar && bar.isConnected) return bar;
+    bar = null;
+    const seen = new Set();
+    for (const a of document.querySelectorAll("a[href]")) {
+      if (!KEPT_TABS.test(a.pathname)) continue;
+      // Tabs may sit in wrappers of their own: climb to the bar itself.
+      let item = a;
+      for (let i = 0; i < 6 && item.parentElement && item.parentElement.childElementCount < 3; i++) item = item.parentElement;
+      const candidate = item.parentElement;
+      if (!candidate || seen.has(candidate)) continue;
+      seen.add(candidate);
+      if (candidate.childElementCount > 6) continue;
+      if ([...candidate.children].filter(isKept).length < 2) continue;
+      const r = candidate.getBoundingClientRect();
+      if (r.height === 0 || r.height > 160 || r.top < window.innerHeight / 2) continue;
+      bar = candidate;
+      return bar;
+    }
+    return null;
+  };
+
+  // A copy of the tab it replaces, so it looks and spaces exactly like the others,
+  // with Sabi's gear and label and a tap that opens Sabi's settings.
+  const makeTab = (from) => {
+    const tab = from.cloneNode(true);
+    tab.removeAttribute(GONE);
+    tab.style.removeProperty("display");
+    tab.setAttribute(TAB, "");
+    for (const el of [tab, ...tab.querySelectorAll("*")]) {
+      for (const name of ["href", "target", "rel", "download", "id", "data-testid", "aria-current", "aria-selected"]) el.removeAttribute(name);
+    }
+    tab.setAttribute("role", "button");
+    tab.setAttribute("tabindex", "0");
+    tab.setAttribute("aria-label", navLabel);
+
+    const oldIcon = from.querySelector("svg, img");
+    const size = Math.round((oldIcon && oldIcon.getBoundingClientRect().width) || 24);
+    const icon = document.createElement("template");
+    icon.innerHTML = gearSvg(size, "currentColor");
+    const mine = tab.querySelector("svg, img");
+    if (mine) mine.replaceWith(icon.content.firstChild);
+    else tab.prepend(icon.content.firstChild);
+
+    // The first piece of text becomes the label; any others are emptied.
+    let labelNode = null;
+    const walker = document.createTreeWalker(tab, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.nodeValue.trim()) continue;
+      if (!labelNode) labelNode = n;
+      else n.nodeValue = "";
+    }
+    if (labelNode) labelNode.nodeValue = navLabel;
+    else {
+      const span = document.createElement("span");
+      span.textContent = navLabel;
+      tab.append(span);
+    }
+
+    const open = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      quiet("settings", call("settings_open").then(show));
+    };
+    tab.addEventListener("click", open, true);
+    tab.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") open(e);
+    });
+    return tab;
+  };
+
+  // True when the bar has the settings tab (now or already).
+  const tidyNav = () => {
+    const b = findBar();
+    if (!b) return false;
+    const items = [...b.children];
+    let tab = items.find((c) => c.hasAttribute(TAB));
+    // What the player puts after its own tabs: the "Get App" tab.
+    const extra = items.filter((c) => c !== tab).pop();
+    if (!extra || isKept(extra)) return !!tab;
+    if (!tab) {
+      tab = makeTab(extra);
+      extra.after(tab);
+    }
+    conceal(extra);
+    return true;
+  };
+
+  // -- The upsell card --
+  // An icon-only button: the card's close (X) button.
+  const hasCloseButton = (el) =>
+    [...el.querySelectorAll("button, [role='button']")].some((b) => !b.textContent.trim() && b.querySelector("svg"));
+  const PAGE_PARTS = "main, nav, body, [role='main']";
+
+  // The card is the smallest block around a plan link that also holds the close
+  // button. Gives up if it first reaches real content or something too big.
+  const promoCard = (link) => {
+    let el = link.parentElement;
+    for (let i = 0; el && i < 8; i++, el = el.parentElement) {
+      if (el.matches(PAGE_PARTS) || el.querySelector(CONTENT_LINKS)) return null;
+      if (!hasCloseButton(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height === 0 || r.height > window.innerHeight * 0.7 || el.textContent.length > 800) return null;
+      // Take its bare wrappers along, so no empty padded box is left behind.
+      let top = el;
+      for (let j = 0; j < 3; j++) {
+        const p = top.parentElement;
+        if (!p || p.childElementCount !== 1 || p.matches(PAGE_PARTS)) break;
+        top = p;
+      }
+      return top;
+    }
+    return null;
+  };
+
+  const hidePromo = () => {
+    for (const link of document.querySelectorAll(PROMO_LINKS)) {
+      if (link.closest(`[${GONE}], [${TAB}]`)) continue;
+      const card = promoCard(link);
+      if (card) conceal(card);
+    }
+  };
+
+  // -- The fallback gear --
   let gear = null;
   const setGear = (on) => {
     if (on && !gear) {
@@ -170,7 +333,7 @@
       root.innerHTML =
         '<button style="width:40px;height:40px;border:0;border-radius:50%;padding:0;display:flex;' +
         "align-items:center;justify-content:center;background:rgba(40,40,40,.8);" +
-        'box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer" aria-label="Settings">' + GEAR_SVG + "</button>";
+        'box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer" aria-label="Settings">' + gearSvg(22, "#fff") + "</button>";
       root.querySelector("button").addEventListener("click", () => quiet("settings", call("settings_open").then(show)));
       (document.body || document.documentElement).appendChild(gear);
     } else if (!on && gear) {
@@ -180,19 +343,51 @@
   };
   // The home page: "/", or "/intl-xx" in some languages.
   const isHome = () => /^\/(intl-[a-z-]+\/?)?$/i.test(location.pathname);
-  // The player changes pages without reloading, so look again now and then.
-  const watchGear = () => {
-    const check = () => setGear(isHome());
-    check();
-    setInterval(check, 2000);
+
+  // -- Keeping it up --
+  let missingSince = 0;
+  const tidy = () => {
+    const hasTab = tidyNav();
+    hidePromo();
+    if (hasTab || !isHome()) {
+      missingSince = 0;
+      setGear(false);
+      return;
+    }
+    // No settings tab on the home page: the bar may still be loading. If it
+    // isn't there after a few seconds, show the gear instead.
+    if (!missingSince) missingSince = Date.now();
+    if (Date.now() - missingSince > 3000) setGear(true);
+  };
+  // The player changes pages without reloading and draws its parts late, so
+  // look again whenever the page's structure changes (and now and then).
+  const watchPage = () => {
+    let queued = false;
+    let reported = false;
+    const later = () => {
+      if (queued) return;
+      queued = true;
+      setTimeout(() => {
+        queued = false;
+        try {
+          tidy();
+        } catch (e) {
+          if (!reported) report("tidy", e);
+          reported = true;
+        }
+      }, 150);
+    };
+    new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
+    setInterval(later, 2000);
+    later();
   };
 
   // ---- Start: once the page has loaded ----
-  // Last, so everything above (watchGear included) is defined by the time
+  // Last, so everything above (watchPage included) is defined by the time
   // this can run, even if the page has already finished loading.
   const whenLoaded = () => {
     quiet("page scripts", injectScripts());
-    watchGear();
+    watchPage();
   };
   if (document.readyState === "complete") whenLoaded();
   else window.addEventListener("load", whenLoaded, { once: true });

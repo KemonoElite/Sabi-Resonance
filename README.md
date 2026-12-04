@@ -26,7 +26,7 @@ android/                      Kotlin shell around GeckoView
                               Playback, PlaybackService (background playback)
   app/src/main/assets/extensions/
     bridge/                   Sabi Resonance's own built-in extension
-      content.js              page bridge, settings button and screen, back button
+      content.js              page bridge, settings tab and screen, back button, page tidy-up
       background.js           runs scripts/*.js in the player's page
       shields.js              network ad blocking: ad hosts, ad audio -> silence
       silence/                the one-second silent clip shields.js swaps ads for
@@ -69,6 +69,14 @@ system bars, file pickers, and the foreground service for background playback.
   stay hidden. Needs the `FOREGROUND_SERVICE`,
   `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS`, `WAKE_LOCK` and
   `ACCESS_WIFI_STATE` permissions.
+- **Cleaner player page.** The bridge hides the upsell card on the home page
+  and the bottom bar's "Get App" tab, and puts the Settings tab in that spot.
+  The player gives its elements generated class names, so none of this goes by
+  class: the card is the block around a plan link that also holds a close (X)
+  button, and the tab is whatever the bar has after Home, Search and Library.
+  When something doesn't match, nothing is hidden (and the gear is shown if the
+  Settings tab couldn't be placed). The rules are at the top of the "Settings
+  tab" section of `content.js`.
 - **Links.** Pages on the player's own domain load inside the app. The sign-in
   providers the player offers are allowed to stay in the app too, so that
   redirect-style sign-in can finish. Any other site opens in your browser.
@@ -129,8 +137,10 @@ it.
 
 ## Settings
 
-Use the gear button in the top right corner of the home page, or long-press the
-app icon and pick **Settings**, which works on every page.
+Tap **Settings**, the last tab of the bottom bar (where the player offers "Get
+App"). Without that bar (the desktop layout, say) a gear button in the top right
+corner of the home page does the same. Long-pressing the app icon and picking
+**Settings** works on every page.
 
 ## Building
 

@@ -16,7 +16,8 @@
   "ublock_title": "uBlock Origin",
   "ublock_sub": "Filter lists, rules and blocked elements",
   "block_ads_title": "Block ads",
-  "block_ads_sub": "Skip audio ads, hide ad banners and block ad servers. uBlock Origin runs separately."
+  "block_ads_sub": "Skip audio ads, hide ad banners and block ad servers. uBlock Origin runs separately.",
+  "nav_settings": "Settings"
  },
  "ar": {
   "app_name": "Sabi",
@@ -32,7 +33,8 @@
   "use_two_fingers_to_zoom_in_or_out": "استخدم إصبعين للتكبير أو التصغير",
   "sabi_settings": "إعدادات Sabi",
   "ublock_title": "uBlock Origin",
-  "ublock_sub": "قوائم التصفية والقواعد والعناصر المحظورة"
+  "ublock_sub": "قوائم التصفية والقواعد والعناصر المحظورة",
+  "nav_settings": "الإعدادات"
  },
  "bn": {
   "app_name": "Sabi",
@@ -48,7 +50,8 @@
   "use_two_fingers_to_zoom_in_or_out": "জুম করতে দুই আঙুল ব্যবহার করুন",
   "sabi_settings": "Sabi সেটিংস",
   "ublock_title": "uBlock Origin",
-  "ublock_sub": "ফিল্টার তালিকা, নিয়ম ও ব্লক করা উপাদান"
+  "ublock_sub": "ফিল্টার তালিকা, নিয়ম ও ব্লক করা উপাদান",
+  "nav_settings": "সেটিংস"
  },
  "de": {
   "app_name": "Sabi",
@@ -64,7 +67,8 @@
   "use_two_fingers_to_zoom_in_or_out": "Mit zwei Fingern hinein- oder herauszoomen",
   "sabi_settings": "Sabi-Einstellungen",
   "ublock_title": "uBlock Origin",
-  "ublock_sub": "Filterlisten, Regeln und blockierte Elemente"
+  "ublock_sub": "Filterlisten, Regeln und blockierte Elemente",
+  "nav_settings": "Einstellungen"
  },
  "es": {
   "app_name": "Sabi",
@@ -80,7 +84,8 @@
   "use_two_fingers_to_zoom_in_or_out": "Usar dos dedos para acercar o alejar",
   "sabi_settings": "Configuración de Sabi",
   "ublock_title": "uBlock Origin",
-  "ublock_sub": "Listas de filtros, reglas y elementos bloqueados"
+  "ublock_sub": "Listas de filtros, reglas y elementos bloqueados",
+  "nav_settings": "Ajustes"
  },
  "fr": {
   "app_name": "Sabi",
@@ -96,7 +101,8 @@
   "use_two_fingers_to_zoom_in_or_out": "Utiliser deux doigts pour zoomer",
   "sabi_settings": "Paramètres Sabi",
   "ublock_title": "uBlock Origin",
-  "ublock_sub": "Listes de filtres, règles et éléments bloqués"
+  "ublock_sub": "Listes de filtres, règles et éléments bloqués",
+  "nav_settings": "Paramètres"
  },
  "pt": {
   "app_name": "Sabi",
@@ -112,7 +118,8 @@
   "use_two_fingers_to_zoom_in_or_out": "Use dois dedos para aumentar ou reduzir",
   "sabi_settings": "Configurações do Sabi",
   "ublock_title": "uBlock Origin",
-  "ublock_sub": "Listas de filtros, regras e elementos bloqueados"
+  "ublock_sub": "Listas de filtros, regras e elementos bloqueados",
+  "nav_settings": "Configurações"
  },
  "zh-TW": {
   "app_name": "Sabi",
@@ -128,6 +135,7 @@
   "use_two_fingers_to_zoom_in_or_out": "使用兩指縮放",
   "sabi_settings": "Sabi 設定",
   "ublock_title": "uBlock Origin",
-  "ublock_sub": "過濾清單、規則與已封鎖的元素"
+  "ublock_sub": "過濾清單、規則與已封鎖的元素",
+  "nav_settings": "設定"
  }
 }
