@@ -11,7 +11,8 @@
 //   * This script is the safety net for the ads that get past both: it
 //     silences the player while an ad plays, jumps a plain ad file to its
 //     end, and gives the sound back as soon as the music is back. It also
-//     hides ad containers by name.
+//     hides ad containers by name, and the Premium upsell cards on the home
+//     page ("Listen without limits. Try 3 months of Premium...").
 //
 // The player changes its page without notice. Everything that depends on how the
 // page looks is in the lists right below; when ads start getting through,
@@ -46,6 +47,32 @@
   // Elements the now-playing bar shows only for an ad.
   const AD_MARKERS = '[data-testid^="context-item-info-ad"]';
 
+  // Premium upsell cards ("Listen without limits. Try 3 months of Premium
+  // for $0", with "Try 3 months for $0" and "View all plans"). Their class
+  // names are scrambled and change, so a card is found by what it does: a
+  // link or button that leads to buying Premium...
+  const UPSELL_LINKS = [
+    'a[href*="/premium"]',
+    'a[href*="/purchase/"]',
+    'a[href*="/checkout"]',
+    '[data-testid*="upsell" i]',
+    '[data-testid*="premium" i]',
+  ].join(", ");
+  // ...or a link or button that says "Premium" (the brand name isn't translated)...
+  const UPSELL_WORD = /\bpremium\b/i;
+  // ...inside a block that holds no music and none of the app's own controls.
+  // Whatever holds one of these is never hidden.
+  const MUSIC =
+    'a[href*="/playlist/"], a[href*="/album/"], a[href*="/artist/"], a[href*="/track/"], ' +
+    'a[href*="/show/"], a[href*="/episode/"], a[href*="/collection/"], a[href*="/genre/"], ' +
+    'a[href*="/section/"], a[href*="/user/"], audio, video';
+  const KEEP =
+    'nav, footer, main, input, [role="navigation"], [role="search"], [role="banner"], ' +
+    '[data-testid*="now-playing" i], [data-testid*="player-controls" i], #__sabi_gear, #__sabi_settings';
+  // A card is at least this tall (CSS pixels), so a small "Premium" button in
+  // a menu or the top bar is left alone.
+  const UPSELL_MIN_HEIGHT = 100;
+
   // How often to look, and the longest we stay silent without a break in the
   // ad signal. The cap is a safety net: if the signal ever sticks after the
   // ad is over, the music comes back instead of staying muted.
@@ -59,9 +86,85 @@
     if (style && style.isConnected) return;
     style = document.createElement("style");
     style.id = "__sabi_adblock";
-    style.textContent = HIDE.join(",\n") + " { display: none !important; }";
+    style.textContent = [...HIDE, "[data-sabi-upsell]"].join(",\n") + " { display: none !important; }";
     (document.head || document.documentElement).appendChild(style);
   };
+
+  // ---- Hiding Premium upsell cards ------------------------------------------
+
+  const CONTROLS = 'a, button, [role="button"], [role="link"]';
+
+  const isUpsellControl = (el) => {
+    try {
+      if (el.matches(UPSELL_LINKS)) return true;
+      if (!el.matches(CONTROLS)) return false;
+      return UPSELL_WORD.test(el.textContent || "") || UPSELL_WORD.test(el.getAttribute("aria-label") || "");
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const heightOf = (el) => el.getBoundingClientRect().height;
+  const isPage = (el) => !el || el === document.body || el === document.documentElement;
+  const holdsSomethingToKeep = (el) => el.matches(KEEP) || !!el.querySelector(KEEP) || !!el.querySelector(MUSIC);
+
+  // A close button: a button that isn't itself a way to buy Premium.
+  const hasCloseButton = (el) =>
+    [...el.querySelectorAll('button, [role="button"]')].some((b) => !isUpsellControl(b) && !b.closest("a"));
+
+  /** The upsell card around [control], or null if it doesn't sit in one. */
+  const upsellCardAround = (control) => {
+    // The largest block around it that holds no music and no app controls.
+    let top = null;
+    for (let el = control.parentElement; !isPage(el) && !holdsSomethingToKeep(el); el = el.parentElement) top = el;
+    if (!top) return null;
+    const calls = [...top.querySelectorAll("*")].filter(isUpsellControl);
+
+    // Inside that, the smallest block holding all its Premium links (and, if
+    // there is one, its close button): the card itself, without the greeting
+    // or anything else that happens to share the block.
+    const smallest = (needClose) => {
+      for (let el = control.parentElement; ; el = el.parentElement) {
+        if (calls.every((c) => el.contains(c)) && heightOf(el) >= UPSELL_MIN_HEIGHT && (!needClose || hasCloseButton(el))) {
+          return el;
+        }
+        if (el === top) return null;
+      }
+    };
+    // Without a close button it takes two ways to buy (say "Try..." and
+    // "View all plans") before a block counts as a card.
+    let card = smallest(true) || (calls.length >= 2 ? smallest(false) : null);
+    if (!card) return null;
+
+    // Plus any wrappers around it that hold nothing else, so no gap is left.
+    while (card !== top && card.parentElement && card.parentElement.childElementCount === 1) card = card.parentElement;
+    return heightOf(card) <= window.innerHeight * 0.8 ? card : null;
+  };
+
+  const hideUpsells = () => {
+    const found = new Set(document.querySelectorAll(UPSELL_LINKS));
+    for (const el of document.querySelectorAll(CONTROLS)) if (isUpsellControl(el)) found.add(el);
+    for (const control of found) {
+      if (control.closest("[data-sabi-upsell]") || heightOf(control) === 0) continue;
+      const card = upsellCardAround(control);
+      if (card) card.setAttribute("data-sabi-upsell", "");
+    }
+  };
+
+  // The home page is rebuilt as you move around, so look again whenever it
+  // changes (at most every 300 ms).
+  let upsellPending = false;
+  const scheduleUpsells = () => {
+    if (upsellPending) return;
+    upsellPending = true;
+    setTimeout(() => {
+      upsellPending = false;
+      try {
+        hideUpsells();
+      } catch (_) {}
+    }, 300);
+  };
+  new MutationObserver(scheduleUpsells).observe(document.documentElement, { childList: true, subtree: true });
 
   // ---- Telling that an ad is playing ----------------------------------------
 
@@ -168,6 +271,7 @@
   };
 
   ensureStyle();
+  scheduleUpsells();
   tick();
   setInterval(tick, POLL_MS);
 })();

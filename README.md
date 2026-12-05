@@ -124,7 +124,14 @@ treats the ad as played and moves on.
   a plain web address to its end. Music is never touched: it reaches the player
   through MediaSource (a `blob:` address). Your own mute setting is put back as
   it was. If the ad signal ever sticks for more than three minutes, the sound
-  comes back anyway. It also hides ad containers by name.
+  comes back anyway. It also hides ad containers by name, and the Premium
+  upsell cards on the home page ("Listen without limits. Try 3 months of
+  Premium..."). Those have scrambled class names, so a card is found by what
+  it does: a block, at least card-sized, around links to Spotify's Premium or
+  purchase pages (or a button saying "Premium"), with a close button or a
+  second way to buy, that holds no music and none of the app's own controls
+  (search, navigation, now-playing bar). Music rows, the greeting, the top bar
+  and the bottom navigation are never touched.
 
 Everything that depends on how the player serves ads or looks is in the lists at
 the top of `shields.js` and `adblock.js`; when ads get through after a site
