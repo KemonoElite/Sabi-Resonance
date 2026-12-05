@@ -7,17 +7,11 @@ on:
   pull_request:
   workflow_dispatch:
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test --workspace
+# Formatting, clippy and the core's tests run in ci.yml; this builds the APK
+# and, on a release tag, publishes it.
 
+jobs:
   apk:
-    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: write # only used by the Release step on tags
@@ -29,13 +23,21 @@ jobs:
           distribution: zulu
           java-version: '17'
 
-      - uses: dtolnay/rust-toolchain@stable
+      # Installs the Rust version and targets in rust-toolchain.toml
+      # (including aarch64-linux-android) and caches the build.
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          targets: aarch64-linux-android
+          rustflags: ""
+          cache-key: android
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
         with:
-          key: android
+          tool: just
+
+      # Releases never ship a core whose tests fail (ci.yml runs them on
+      # every push too, but doesn't block this workflow).
+      - name: Test the Rust core
+        run: just test
 
       # Built from source instead of downloading the prebuilt binary: GitHub's
       # release downloads have failed on runners (status 618), with nothing
@@ -48,14 +50,16 @@ jobs:
           fi
           cargo ndk --version
 
-      # A release tag (v1.2.3) sets the version: 1.2.3 -> version code 1002003.
+      # The version is the workspace's in Cargo.toml (`just tag 1.2.3` sets it
+      # and makes the tag): 1.2.3 -> version code 1002003. A release tag must
+      # match it.
       - name: Version
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Release tags must look like v1.2.3"; exit 1; }
-          else
-            VERSION=0.1.0
+          VERSION=$(just --evaluate version)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error file=Cargo.toml::Version must look like 1.2.3, not $VERSION"; exit 1; }
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] && [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $VERSION in Cargo.toml (use: just tag <version>)"
+            exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Building version $VERSION"
@@ -73,11 +77,17 @@ jobs:
             NDK="$ANDROID_NDK_LATEST_HOME"
           fi
           test -f "$NDK/source.properties" || { echo "::error::No NDK at $NDK"; exit 1; }
-          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          # The runner image sets ANDROID_NDK_ROOT (and ANDROID_NDK) to its own
+          # default NDK; point them all at this one so cargo-ndk doesn't warn.
+          {
+            echo "ANDROID_NDK_HOME=$NDK"
+            echo "ANDROID_NDK_ROOT=$NDK"
+            echo "ANDROID_NDK=$NDK"
+          } >> "$GITHUB_ENV"
           echo "Using NDK at $NDK"
 
       - name: Build the Rust core
-        run: cargo ndk -t arm64-v8a --platform 26 -o android/app/src/main/jniLibs build --release -p sabi-core
+        run: just build-android
 
       # uBlock Origin's Firefox build from its GitHub releases, bundled as a
       # built-in extension. Each Sabi Resonance release picks up the newest one.
@@ -85,17 +95,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p ublock-dl
-          gh release download -R gorhill/uBlock --pattern '*firefox*.xpi' -D ublock-dl
-          XPI=$(ls ublock-dl/*.xpi | grep -v signed | head -n 1)
-          [ -n "$XPI" ] || XPI=$(ls ublock-dl/*.xpi | head -n 1)
-          DEST=android/app/src/main/assets/extensions/ublock
-          rm -rf "$DEST" && mkdir -p "$DEST"
-          unzip -q "$XPI" -d "$DEST"
-          ID=$(jq -r '.browser_specific_settings.gecko.id // .applications.gecko.id' "$DEST/manifest.json")
-          [ "$ID" = "uBlock0@raymondhill.net" ] || { echo "::error::Unexpected uBlock Origin id: $ID"; exit 1; }
-          echo "UBLOCK_VERSION=$(jq -r .version "$DEST/manifest.json")" >> "$GITHUB_ENV"
-          echo "uBlock Origin $(jq -r .version "$DEST/manifest.json") from $(basename "$XPI")"
+          just ublock
+          echo "UBLOCK_VERSION=$(jq -r .version android/app/src/main/assets/extensions/ublock/manifest.json)" >> "$GITHUB_ENV"
 
       # Gradle comes from the wrapper in android/ (pinned in
       # gradle-wrapper.properties); this action checks the wrapper jar
