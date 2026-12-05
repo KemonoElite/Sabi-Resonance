@@ -154,12 +154,165 @@
   };
 
   // ---- Settings button ----
-  // The page has no spot for one, so a small gear sits in the top right
-  // corner of the home page. On other pages, long-press the app icon and
-  // pick Settings. If the gear covers something, move it: `top` and `right`
-  // below.
+  // In the player's bottom bar, in place of its "Get App" tab (which only
+  // sends you to the app store). The bar is found by what it holds, the
+  // links to Search and Your Library, not by the player's class names, which
+  // are scrambled and change. The Settings tab is a copy of the "Get App" tab
+  // with a gear and a "Settings" label, so it looks like the bar's other tabs;
+  // the original is hidden, not removed, so the player's own code is
+  // undisturbed.
+  //
+  // Where there is no such bar (the desktop layout, or after a redesign), a
+  // small gear sits in the top right corner of the home page instead. On any
+  // page, long-pressing the app icon and picking Settings also works.
+  const GEAR_PATH =
+    "M9.586 2.586A2 2 0 0 1 11 2h2a2 2 0 0 1 2 2v.089l.473.196.063-.063a2.002 2.002 0 0 1 2.828 0l1.414 1.414a2 2 0 0 1 0 2.827l-.063.064.196.473H20a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.089l-.196.473.063.063a2.002 2.002 0 0 1 0 2.828l-1.414 1.414a2 2 0 0 1-2.828 0l-.063-.063-.473.196V20a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.089l-.473-.196-.063.063a2.002 2.002 0 0 1-2.828 0l-1.414-1.414a2 2 0 0 1 0-2.827l.063-.064L4.089 15H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09l.195-.473-.063-.063a2 2 0 0 1 0-2.828l1.414-1.414a2 2 0 0 1 2.827 0l.064.063L9 4.089V4a2 2 0 0 1 .586-1.414ZM8 12a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z";
   const GEAR_SVG =
-    '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.586 2.586A2 2 0 0 1 11 2h2a2 2 0 0 1 2 2v.089l.473.196.063-.063a2.002 2.002 0 0 1 2.828 0l1.414 1.414a2 2 0 0 1 0 2.827l-.063.064.196.473H20a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.089l-.196.473.063.063a2.002 2.002 0 0 1 0 2.828l-1.414 1.414a2 2 0 0 1-2.828 0l-.063-.063-.473.196V20a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.089l-.473-.196-.063.063a2.002 2.002 0 0 1-2.828 0l-1.414-1.414a2 2 0 0 1 0-2.827l.063-.064L4.089 15H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09l.195-.473-.063-.063a2 2 0 0 1 0-2.828l1.414-1.414a2 2 0 0 1 2.827 0l.064.063L9 4.089V4a2 2 0 0 1 .586-1.414ZM8 12a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"/></svg>';
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path fill-rule="evenodd" clip-rule="evenodd" d="' + GEAR_PATH + '"/></svg>';
+  const openSettings = () => quiet("settings", call("settings_open").then(show));
+
+  // The tab's label, in the app's language (the core has it); English until it answers.
+  let tabLabel = "Settings";
+  quiet("settings label", call("text", { key: "settings_tab" }).then((t) => {
+    if (t) tabLabel = String(t);
+    if (tab) relabel(tab);
+  }));
+
+  // -- The bottom bar --
+
+  const SEARCH = 'a[href="/search"], a[href^="/search/"], a[href^="/search?"]';
+  const LIBRARY = 'a[href^="/collection"]';
+  // What "Get App" links to, if it is a link.
+  const GET_APP = 'a[href*="download" i], a[href*="/get-app" i], a[href*="/app?" i], a[href*="apps.apple.com"], a[href*="play.google.com"]';
+  const GET_APP_TEXT = /^get( the)? app$/i;
+
+  /** The bar holding both Search and Your Library near the bottom of the screen, or null. */
+  const findBar = () => {
+    for (const search of document.querySelectorAll(SEARCH)) {
+      for (const library of document.querySelectorAll(LIBRARY)) {
+        let bar = search.parentElement;
+        while (bar && !bar.contains(library)) bar = bar.parentElement;
+        if (!bar || bar === document.body || bar === document.documentElement) continue;
+        const r = bar.getBoundingClientRect();
+        if (r.height > 0 && r.bottom > window.innerHeight * 0.6 && bar.children.length >= 3) return bar;
+      }
+    }
+    return null;
+  };
+
+  /** The bar's "Get App" tab: the child of [bar] that isn't Home, Search or Your Library. */
+  const findGetApp = (bar) => {
+    const tabs = [...bar.children].filter((c) => !c.hasAttribute("data-sabi-tab"));
+    const byLink = tabs.find((c) => c.matches(GET_APP) || c.querySelector(GET_APP));
+    if (byLink) return byLink;
+    const byText = tabs.find((c) => GET_APP_TEXT.test((c.textContent || "").trim()));
+    if (byText) return byText;
+    // Otherwise the tab that holds none of the player's own pages.
+    const own = (c) => c.matches('a[href^="/"]') || !!c.querySelector('a[href^="/"]');
+    const others = tabs.filter((c) => !own(c));
+    return others.length === 1 ? others[0] : null;
+  };
+
+  // -- The Settings tab --
+
+  let tab = null; // our tab, while it is in the bar
+  let hiddenTab = null; // the "Get App" tab we hid
+
+  /** The deepest element in [el] whose whole text is [text]. */
+  const textHolder = (el, text) => {
+    let found = null;
+    for (const e of el.querySelectorAll("*")) {
+      if (e.children.length === 0 && (e.textContent || "").trim() === text) found = e;
+    }
+    return found;
+  };
+
+  const relabel = (t) => {
+    const holder = t.querySelector("[data-sabi-label]");
+    if (holder) holder.textContent = tabLabel;
+    t.setAttribute("aria-label", tabLabel);
+  };
+
+  const makeTab = (getApp) => {
+    const t = getApp.cloneNode(true);
+    const oldText = (getApp.textContent || "").trim();
+    // A copy with nothing of the player's: no link, no ids or test names,
+    // no labels that still say "Get App".
+    for (const e of [t, ...t.querySelectorAll("*")]) {
+      for (const name of ["href", "target", "rel", "id", "data-testid", "aria-label", "aria-current", "title"]) e.removeAttribute(name);
+    }
+    t.setAttribute("data-sabi-tab", "");
+    t.setAttribute("role", "button");
+    t.setAttribute("tabindex", "0");
+    t.style.cursor = "pointer";
+
+    // The gear, the size and colour of the icon it replaces.
+    const tmp = document.createElement("span");
+    tmp.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="' + GEAR_PATH + '"/></svg>';
+    const gearIcon = tmp.firstElementChild;
+    const oldIcon = t.querySelector("svg, img");
+    if (oldIcon) {
+      for (const name of ["class", "width", "height", "style", "aria-hidden"]) {
+        const v = oldIcon.getAttribute(name);
+        if (v !== null) gearIcon.setAttribute(name, v);
+      }
+      if (!gearIcon.hasAttribute("width") && !gearIcon.hasAttribute("class")) gearIcon.setAttribute("width", "24");
+      if (!gearIcon.hasAttribute("height") && !gearIcon.hasAttribute("class")) gearIcon.setAttribute("height", "24");
+      oldIcon.replaceWith(gearIcon);
+    } else {
+      gearIcon.setAttribute("width", "24");
+      gearIcon.setAttribute("height", "24");
+      t.prepend(gearIcon);
+    }
+
+    // The label.
+    let holder = oldText ? textHolder(t, oldText) : null;
+    if (!holder) {
+      holder = document.createElement("span");
+      t.append(holder);
+    }
+    holder.setAttribute("data-sabi-label", "");
+    relabel(t);
+
+    // Capture, so the player never sees the tap as one on its own tab.
+    const open = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openSettings();
+    };
+    t.addEventListener("click", open, true);
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") open(e);
+    }, true);
+    return t;
+  };
+
+  /** Puts the Settings tab in the bar; false if there is no bar to put it in. */
+  const placeTab = () => {
+    const bar = findBar();
+    if (!bar) {
+      if (tab) tab.remove();
+      tab = null;
+      return false;
+    }
+    const getApp = findGetApp(bar);
+    if (!getApp) return !!(tab && bar.contains(tab));
+    if (hiddenTab !== getApp) {
+      if (hiddenTab) hiddenTab.style.removeProperty("display");
+      hiddenTab = getApp;
+    }
+    getApp.style.setProperty("display", "none", "important");
+    // A fresh copy when the player has redrawn its bar.
+    if (!tab || tab.parentElement !== bar) {
+      if (tab) tab.remove();
+      tab = makeTab(getApp);
+    }
+    if (tab.previousElementSibling !== getApp) getApp.after(tab);
+    return true;
+  };
+
+  // -- The gear, where there is no bar --
+
   let gear = null;
   const setGear = (on) => {
     if (on && !gear) {
@@ -171,7 +324,7 @@
         '<button style="width:40px;height:40px;border:0;border-radius:50%;padding:0;display:flex;' +
         "align-items:center;justify-content:center;background:rgba(40,40,40,.8);" +
         'box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer" aria-label="Settings">' + GEAR_SVG + "</button>";
-      root.querySelector("button").addEventListener("click", () => quiet("settings", call("settings_open").then(show)));
+      root.querySelector("button").addEventListener("click", openSettings);
       (document.body || document.documentElement).appendChild(gear);
     } else if (!on && gear) {
       gear.remove();
@@ -180,10 +333,34 @@
   };
   // The home page: "/", or "/intl-xx" in some languages.
   const isHome = () => /^\/(intl-[a-z-]+\/?)?$/i.test(location.pathname);
-  // The player changes pages without reloading, so look again now and then.
+
+  // The player redraws its bar and changes pages without reloading, so look
+  // again whenever the page changes (at most every 250 ms), and every two
+  // seconds in case a change slipped by.
   const watchGear = () => {
-    const check = () => setGear(isHome());
+    let reported = false;
+    const check = () => {
+      let inBar = false;
+      try {
+        inBar = placeTab();
+      } catch (e) {
+        // Once: this runs often, and one toast says enough.
+        if (!reported) report("settings tab", e);
+        reported = true;
+      }
+      setGear(!inBar && isHome());
+    };
+    let pending = false;
+    const soon = () => {
+      if (pending) return;
+      pending = true;
+      setTimeout(() => {
+        pending = false;
+        check();
+      }, 250);
+    };
     check();
+    new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     setInterval(check, 2000);
   };
 

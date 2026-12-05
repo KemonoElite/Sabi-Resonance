@@ -28,7 +28,7 @@ android/                      Kotlin shell around GeckoView
                               CarBrowserService (Android Auto)
   app/src/main/assets/extensions/
     bridge/                   Sabi Resonance's own built-in extension
-      content.js              page bridge, settings button and screen, back button
+      content.js              page bridge, Settings tab and screen, back button
       background.js           runs scripts/*.js in the player's page
       shields.js              network ad blocking: ad hosts, ad audio -> silence
       silence/                the one-second silent clip shields.js swaps ads for
@@ -168,8 +168,14 @@ it.
 
 ## Settings
 
-Use the gear button in the top right corner of the home page, or long-press the
-app icon and pick **Settings**, which works on every page.
+Tap **Settings** in the player's bottom bar. It takes the place of the
+player's "Get App" tab (which only sends you to the app store), with a gear
+icon and the label in the app's language. The bar is found by its links to
+Search and Your Library rather than by the player's class names, so it should
+survive most redesigns; when there is no such bar (the desktop layout, or a
+redesign it doesn't recognise) a gear button appears in the top right corner
+of the home page instead. Long-pressing the app icon and picking **Settings**
+works on every page.
 
 ## Building
 
