@@ -89,7 +89,7 @@ object SystemSession {
             else -> state
                 .setActions(0)
                 .setState(PlaybackState.STATE_ERROR, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0f)
-                .setErrorMessage(PlaybackState.ERROR_CODE_APP_ERROR, app.getString(R.string.car_start_on_phone))
+                .setErrorMessage(app.getString(R.string.car_start_on_phone))
         }
         s.setPlaybackState(state.build())
 
