@@ -1,6 +1,6 @@
 // Ad blocking for the web player. background.js injects this into the
 // page itself (the "MAIN" world) after every page load while "Block ads" is on
-// in Sabi's settings (core/src/scripts.rs decides which scripts run).
+// in Sabi's settings (sabi-resonance/src/scripts.rs decides which scripts run).
 //
 // Who blocks what:
 //   * uBlock Origin (built into the app) blocks ad and tracker requests and

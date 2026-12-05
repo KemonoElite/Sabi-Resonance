@@ -1,5 +1,5 @@
 // Zoom Disable Script: locks the viewport so pinching doesn't zoom the page.
-// Only runs while "Pinch to zoom" is off (see core/src/scripts.rs).
+// Only runs while "Pinch to zoom" is off (see sabi-resonance/src/scripts.rs).
 (function() {
     const LOCKED = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
 

@@ -1,0 +1,10 @@
+settings = Sabi-Einstellungen
+ublock = uBlock Origin
+ublock-desc = Filterlisten, Regeln und blockierte Elemente
+pinch-to-zoom = Mit zwei Fingern zoomen
+pinch-to-zoom-desc = Mit zwei Fingern hinein- oder herauszoomen
+desktop-layout = Desktop-Layout
+desktop-layout-desc = Desktop-Layout erzwingen. Nicht für kleine Displays geeignet.
+immersive-mode = Vollbildmodus
+immersive-mode-desc = Systemleisten für Vollbild-Erlebnis ausblenden
+apply = Sofort anwenden?

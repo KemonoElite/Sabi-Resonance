@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /**
  * The Rust core (libsabi_core.so). Every decision is made there; this app
- * only carries out the "effects" it returns. See core/src/app.rs.
+ * only carries out the "effects" it returns. See sabi-resonance/src/app.rs.
  */
 object Core {
     init {

@@ -16,11 +16,16 @@ built-in WebView, so it can run real browser extensions.
 ## How it fits together
 
 ```
-core/                         Rust: everything that decides something
-  src/app.rs                  commands + the "effects" Android carries out
-  src/settings.rs, ui.rs      settings and the settings screen (rendered as HTML)
-  src/urls.rs                 which links stay in the app, link cleaning
-  src/jni_api.rs              the two functions Kotlin calls
+sabi-resonance/               Rust: everything that decides something
+  src/app.rs                  App, Message, update() + the effects Android carries out
+  src/config.rs               the user's settings (settings.json)
+  src/view.rs                 the settings screen (rendered as HTML)
+  src/back.rs                 the back button
+  src/links.rs                which links stay in the app, link cleaning
+  src/localize.rs             translations: fl!() over i18n/<lang>/sabi-resonance.ftl
+  i18n/                       one folder per language
+  data/settings.css           the settings screen's style
+sabi-resonance-jni/           the two functions Kotlin calls (builds libsabi_core.so)
 android/                      Kotlin shell around GeckoView
   app/src/main/java/…/        MainActivity, Effects, Prompts, Gecko, UblockActivity,
                               Playback, PlaybackService (background playback)
@@ -36,10 +41,18 @@ fdroid/                       F-Droid repo config and app listing
 icons/                        app icon (SVG master)
 ```
 
+The Rust side is laid out like [cosmic-applets](https://github.com/pop-os/cosmic-applets):
+a Cargo workspace with shared `[workspace.dependencies]`, a pinned
+`rust-toolchain.toml`, a `justfile` for every task, Fluent translations with a
+compile-checked `fl!()` macro, `tracing` for logs (logcat on Android), clippy's
+pedantic lints, and a Nix flake. The core is one `App` with a `Message` for
+everything that can happen and an `update()` that handles it, like an applet.
+
 Every call goes the same way. The page or Android sends a command to the Rust
-core (`Core.call("classify", {...})`). The core returns a value plus a list of
-effects, such as *colour the bars*, *go back* or *open this link in the
-browser*. The Kotlin side carries those out and decides nothing itself.
+core (`Core.call("classify", {...})`), which becomes a `Message`. `update()`
+returns a value plus a list of effects, such as *colour the bars*, *go back* or
+*open this link in the browser*. The Kotlin side carries those out and decides
+nothing itself.
 
 Kotlin is only needed where Android requires it: GeckoView, the window and
 system bars, file pickers, and the foreground service for background playback.
@@ -76,7 +89,7 @@ system bars, file pickers, and the foreground service for background playback.
   permission request (`PERMISSION_MEDIA_KEY_SYSTEM_ACCESS`). Everything else a
   page asks for is refused.
 - **User agent.** No override: GeckoView's own Firefox user agent is sent
-  (`core/src/urls.rs`).
+  (`sabi-resonance/src/links.rs`).
 - **Desktop layout** is **off** by default and never switches on by itself on
   tablets or in landscape. Community reports say the desktop site can reload in
   a loop in Android browsers. It's still a switch in Settings.
@@ -136,10 +149,11 @@ app icon and pick **Settings**, which works on every page.
 
 GitHub Actions (`.github/workflows/android.yml`) does everything on each push:
 
-1. tests the Rust core;
-2. builds `libsabi_core.so` for arm64 with `cargo-ndk`;
+1. `ci.yml` checks formatting, runs clippy (pedantic) and tests the Rust core;
+2. `android.yml` tests the core again, then builds `libsabi_core.so` for arm64
+   (`just build-android`);
 3. downloads the newest uBlock Origin Firefox build from its GitHub releases
-   and unpacks it into `assets/extensions/ublock/`;
+   and unpacks it into `assets/extensions/ublock/` (`just ublock`);
 4. builds the APK with Gradle, using the **newest GeckoView release**;
 5. signs it. On a `vX.Y.Z` tag it also creates a release and updates the F-Droid repo.
 
@@ -151,6 +165,12 @@ GeckoView is a full browser engine, and Mozilla ships security fixes for it ever
 few weeks. Android's system WebView is updated by Google; this one isn't. **Tag a
 new release regularly**, at least once a month, so users get the latest
 GeckoView. Each build picks it up automatically.
+
+### Releasing
+
+The version lives in one place, `version` under `[workspace.package]` in
+`Cargo.toml`. `just tag 1.2.3` sets it, commits, and creates the `v1.2.3` tag;
+push the tag to release. CI refuses a tag that doesn't match `Cargo.toml`.
 
 ### Signing
 
@@ -165,14 +185,25 @@ Android and F-Droid only install updates signed with the same key.
 
 ### Locally
 
-Needs the Android SDK and NDK, Rust with `aarch64-linux-android`, `cargo-ndk`
-and JDK 17. Gradle comes from the wrapper in `android/` (it downloads 9.6.1).
+Needs [just](https://github.com/casey/just), the Android SDK and NDK
+(`ANDROID_NDK_HOME`), `cargo-ndk`, JDK 17, `curl`, `jq` and `unzip`. Rust and
+its Android target come from `rust-toolchain.toml`. Gradle comes from the
+wrapper in `android/` (it downloads 9.6.1).
+
+On NixOS, `nix develop` gives you all of that except the SDK that Gradle
+builds the APK with (GeckoView needs Android platform 37.2, which Gradle
+installs into a writable SDK such as Android Studio's; point `ANDROID_HOME` at
+it). `nix flake check` runs the tests, clippy and rustfmt.
 
 ```sh
-cargo ndk -t arm64-v8a --platform 26 -o android/app/src/main/jniLibs build --release -p sabi-core
-gh release download -R gorhill/uBlock --pattern '*firefox*.xpi' -D /tmp/ublock
-unzip -o /tmp/ublock/*.xpi -d android/app/src/main/assets/extensions/ublock
-(cd android && ./gradlew assembleDebug)
+just test            # the core's tests
+just check           # clippy, pedantic
+just fmt             # rustfmt
+just build-android   # libsabi_core.so into android/app/src/main/jniLibs
+just ublock          # newest uBlock Origin into the app's assets
+just debug=1 apk     # a debug APK (fetches uBlock Origin if it's missing)
+just install         # build a debug APK and adb install it
+just tag 1.2.3       # bump the version and tag a release
 ```
 
 ## F-Droid repo
@@ -184,7 +215,7 @@ Store. The fingerprint is on that page and in each release run's summary.
 
 ## Status
 
-The Rust core's unit tests pass (`cargo test`). The Android app and the
+The Rust core's unit tests pass (`just test`) and clippy's pedantic lints are clean (`just check`). The Android app and the
 extension have **not** been built or run on a device yet, and nothing has been
 tried against the live player. That includes `adblock.js` and `shields.js`:
 their logic was exercised against simulated pages and requests, but their lists

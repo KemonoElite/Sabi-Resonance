@@ -11,7 +11,7 @@ import android.widget.Toast
 import org.json.JSONObject
 
 /**
- * Carries out the effects in a core reply (see `Effect` in core/src/app.rs).
+ * Carries out the effects in a core reply (see `Effect` in sabi-resonance/src/app.rs).
  * Nothing here decides anything; it only does what Android alone can do.
  */
 class Effects(private val activity: MainActivity) {
