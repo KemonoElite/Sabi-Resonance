@@ -1,19 +1,24 @@
 package io.github.kemonoelite.sabiresonance
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.Image
 import org.mozilla.geckoview.MediaSession as GeckoMediaSession
 
 /**
  * What the player page is playing right now, and the controls for it.
  *
- * [PlaybackDelegate] fills this in from GeckoView's media-session events;
- * [PlaybackService] reads it for its notification and calls the controls when
- * a button is pressed. Main thread only.
+ * [PlaybackDelegate] fills this in from GeckoView's media-session events.
+ * Three things follow it: [SystemSession] (what Android, the lock screen and
+ * Android Auto see), [PlaybackService] (the notification and the locks) and
+ * [CarBrowserService] (what Android Auto lists). Main thread only.
  */
 object Playback {
+    private const val TAG = "SabiResonance"
     /** How long after a play request we wait for the page before asking again. */
     private const val RETRY_MS = 4_000L
 
@@ -47,8 +52,20 @@ object Playback {
     var album: String? = null
         private set
 
-    /** Set by the service while it runs; called after every change. */
-    var listener: (() -> Unit)? = null
+    /** The track's cover, once loaded (null without one, or while loading the first). */
+    var artwork: Bitmap? = null
+        private set
+
+    /** Called after every change. */
+    private val listeners = mutableSetOf<() -> Unit>()
+
+    fun addListener(listener: () -> Unit) {
+        listeners += listener
+    }
+
+    fun removeListener(listener: () -> Unit) {
+        listeners -= listener
+    }
 
     /** GeckoView's side of the session, used to send controls to the page. */
     private var session: GeckoMediaSession? = null
@@ -67,6 +84,7 @@ object Playback {
         title = null
         artist = null
         album = null
+        clearArtwork()
         changed()
     }
 
@@ -77,16 +95,56 @@ object Playback {
         changed()
     }
 
-    fun setMetadata(title: String?, artist: String?, album: String?) {
+    fun setMetadata(title: String?, artist: String?, album: String?, artwork: Image?) {
         this.title = title?.takeIf { it.isNotBlank() }
         this.artist = artist?.takeIf { it.isNotBlank() }
         this.album = album?.takeIf { it.isNotBlank() }
+        loadArtwork(artwork)
         changed()
     }
 
-    /** Tells the service to redraw its notification. */
+    // ---- Artwork ---------------------------------------------------------------
+
+    /** Size the cover is fetched at (pixels, square); plenty for the lock screen. */
+    private const val ARTWORK_PX = 512
+
+    /** Counts requests, so a slow cover for an earlier track never replaces a newer one. */
+    private var artworkRequest = 0
+
+    /**
+     * Fetches the cover the page gave for this track. The previous cover
+     * stays up until the new one arrives, so skipping between tracks on the
+     * same album doesn't flicker; a track without one clears it.
+     */
+    private fun loadArtwork(image: Image?) {
+        val request = ++artworkRequest
+        if (image == null) {
+            artwork = null
+            return
+        }
+        image.getBitmap(ARTWORK_PX).accept(
+            { bitmap ->
+                if (request != artworkRequest || bitmap == null) return@accept
+                artwork = bitmap
+                changed()
+            },
+            { e ->
+                if (request != artworkRequest) return@accept
+                Log.w(TAG, "could not load the track's artwork", e)
+                artwork = null
+                changed()
+            },
+        )
+    }
+
+    private fun clearArtwork() {
+        artworkRequest++
+        artwork = null
+    }
+
+    /** Tells everything that follows playback to catch up. */
     fun changed() {
-        listener?.invoke()
+        listeners.toList().forEach { it() }
     }
 
     /** Forgets everything without telling anyone (the activity is going away). */
@@ -98,6 +156,7 @@ object Playback {
         title = null
         artist = null
         album = null
+        clearArtwork()
     }
 
     // ---- Controls (sent to the page) ----------------------------------------
@@ -194,7 +253,7 @@ class PlaybackDelegate(
         mediaSession: GeckoMediaSession,
         meta: GeckoMediaSession.Metadata,
     ) {
-        Playback.setMetadata(meta.title, meta.artist, meta.album)
+        Playback.setMetadata(meta.title, meta.artist, meta.album, meta.artwork)
     }
 
     override fun onPlay(session: GeckoSession, mediaSession: GeckoMediaSession) {

@@ -159,8 +159,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         // The player lives in this activity's session, so without it there is
-        // nothing left to keep alive.
+        // nothing left to keep alive. Android Auto may still be connected, so
+        // tell it (and the lock screen) that nothing is playing now.
         Playback.reset()
+        Playback.changed()
         PlaybackService.stop(this)
         session.close()
         super.onDestroy()

@@ -12,4 +12,7 @@
     <string name="playback_previous">Previous</string>
     <string name="playback_next">Next</string>
     <string name="playback_stop">Stop</string>
+    <!-- Android Auto (see CarBrowserService) -->
+    <string name="car_now_playing">Now playing</string>
+    <string name="car_start_on_phone">Open Sabi Resonance on your phone and start something playing</string>
 </resources>

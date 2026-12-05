@@ -23,7 +23,9 @@ core/                         Rust: everything that decides something
   src/jni_api.rs              the two functions Kotlin calls
 android/                      Kotlin shell around GeckoView
   app/src/main/java/…/        MainActivity, Effects, Prompts, Gecko, UblockActivity,
-                              Playback, PlaybackService (background playback)
+                              Playback, PlaybackService (background playback),
+                              SystemSession (lock screen / media buttons),
+                              CarBrowserService (Android Auto)
   app/src/main/assets/extensions/
     bridge/                   Sabi Resonance's own built-in extension
       content.js              page bridge, settings button and screen, back button
@@ -57,9 +59,11 @@ system bars, file pickers, and the foreground service for background playback.
   (F-Droid and sideloading are fine).
 - **Background playback.** When the player starts playing, a foreground service
   (`PlaybackService`, type `mediaPlayback`) starts and shows a media
-  notification: track and artist, previous, play/pause, next and stop. The same
-  media session puts controls on the lock screen and takes headset and
-  Bluetooth buttons. While audio plays the service holds a CPU and a Wi-Fi lock
+  notification: the track's cover, track and artist, previous, play/pause,
+  next and stop. The same media session puts the cover and controls on the
+  lock screen and takes headset and Bluetooth buttons. The cover is the one
+  the player gives the browser for the track (fetched at 512 px); the last one
+  stays up while the next loads, and a track without one clears it. While audio plays the service holds a CPU and a Wi-Fi lock
   so the stream doesn't stall with the screen off; both are released when it
   pauses, and taken again as soon as play is pressed from the notification,
   lock screen or a headset (for up to 20 seconds while the player gets going;
@@ -83,6 +87,20 @@ system bars, file pickers, and the foreground service for background playback.
   that says it's playing and has audio buffered but doesn't move for six
   seconds, and nudges it: first a seek to where it already is, then pause and
   play. It leaves a player that is waiting for data alone.
+- **Android Auto.** Sabi Resonance shows up in Android Auto as a media app
+  (`CarBrowserService`, `res/xml/automotive_app_desc.xml`). The car shows the
+  track, artist and cover, with play/pause, previous and next, and the
+  steering-wheel buttons work. Its list has one entry, the track that's
+  playing or paused, and tapping it resumes. The player is the web page in
+  the app on the phone, so the car can't start it from nothing or browse your
+  library: start something on the phone first (the car says so when nothing
+  is playing). Voice requests ("play … on Sabi Resonance") aren't supported.
+  Only Android Auto, Android Automotive's media centre, the Google assistant
+  and the system may connect. **Android Auto hides apps that weren't
+  installed from Google Play**, so for an F-Droid or sideloaded install turn
+  on Android Auto's developer settings (tap its version number about ten
+  times in Android Auto's settings), then *Developer settings → Unknown
+  sources*, and, if needed, add Sabi Resonance under *Customize launcher*.
 - **Links.** Pages on the player's own domain load inside the app. The sign-in
   providers the player offers are allowed to stay in the app too, so that
   redirect-style sign-in can finish. Any other site opens in your browser.

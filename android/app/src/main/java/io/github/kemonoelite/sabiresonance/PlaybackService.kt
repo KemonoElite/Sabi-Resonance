@@ -10,9 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
-import android.media.MediaMetadata
-import android.media.session.MediaSession
-import android.media.session.PlaybackState
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
@@ -29,9 +26,10 @@ import androidx.core.content.ContextCompat
  *
  * The player itself is the web page in GeckoView; this service doesn't play
  * anything. It is a foreground service of the media-playback type, and it
- *  - shows the media notification (track, artist, previous / play-pause /
- *    next / stop), which also puts controls on the lock screen;
- *  - owns an Android media session, so headset and Bluetooth buttons work;
+ *  - shows the media notification (cover, track, artist, previous /
+ *    play-pause / next / stop), which also puts controls on the lock screen;
+ *  - shows the app's media session ([SystemSession]) in it, so headset,
+ *    Bluetooth and Android Auto controls reach the page;
  *  - holds a CPU and a Wi-Fi lock while audio plays, and while a play
  *    request is on its way to the page, so streaming (and resuming after a
  *    long pause) doesn't stall with the screen off.
@@ -43,13 +41,15 @@ import androidx.core.content.ContextCompat
  * gone for [IDLE_MS], or when the activity is destroyed.
  */
 class PlaybackService : Service() {
-    private lateinit var session: MediaSession
     private val main = Handler(Looper.getMainLooper())
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
     /** Ends the service once the page's media session has stayed gone. */
     private val stopWhenIdle = Runnable { stopSelf() }
+
+    /** Kept, so the same function is removed as was added. */
+    private val follow: () -> Unit = { update() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -59,21 +59,11 @@ class PlaybackService : Service() {
             NotificationChannel(CHANNEL, getString(R.string.playback_channel), NotificationManager.IMPORTANCE_LOW)
                 .apply { setShowBadge(false) },
         )
-        session = MediaSession(this, TAG).apply {
-            // Lock screen, headset and Bluetooth buttons arrive here.
-            setCallback(
-                object : MediaSession.Callback() {
-                    override fun onPlay() = Playback.play()
-                    override fun onPause() = Playback.pause()
-                    override fun onSkipToNext() = Playback.next()
-                    override fun onSkipToPrevious() = Playback.previous()
-                    override fun onStop() = quit()
-                },
-            )
-            isActive = true
-        }
         running = true
-        Playback.listener = ::update
+        instance = this
+        SystemSession.get(this)
+        Playback.addListener(follow)
+        SystemSession.sync()
         // Must reach startForeground within seconds of startForegroundService.
         update()
     }
@@ -96,11 +86,12 @@ class PlaybackService : Service() {
 
     override fun onDestroy() {
         running = false
-        Playback.listener = null
+        instance = null
+        Playback.removeListener(follow)
         main.removeCallbacksAndMessages(null)
         holdLocks(false)
-        session.isActive = false
-        session.release()
+        // Back to "nothing playing" for the lock screen and the car.
+        SystemSession.sync()
         super.onDestroy()
     }
 
@@ -110,26 +101,9 @@ class PlaybackService : Service() {
         stopSelf()
     }
 
-    /** Brings the media session, the notification and the locks in line with [Playback]. */
+    /** Brings the notification and the locks in line with [Playback]. */
     private fun update() {
         val playing = Playback.playing
-
-        val meta = MediaMetadata.Builder()
-        Playback.title?.let { meta.putString(MediaMetadata.METADATA_KEY_TITLE, it) }
-        Playback.artist?.let { meta.putString(MediaMetadata.METADATA_KEY_ARTIST, it) }
-        Playback.album?.let { meta.putString(MediaMetadata.METADATA_KEY_ALBUM, it) }
-        session.setMetadata(meta.build())
-        session.setPlaybackState(
-            PlaybackState.Builder()
-                .setActions(SESSION_ACTIONS)
-                // The page doesn't tell us the position, so no seek bar.
-                .setState(
-                    if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
-                    PlaybackState.PLAYBACK_POSITION_UNKNOWN,
-                    if (playing) 1f else 0f,
-                )
-                .build(),
-        )
 
         try {
             // Also how the notification is updated: calling it again replaces it.
@@ -171,6 +145,9 @@ class PlaybackService : Service() {
             .setContentTitle(Playback.title ?: getString(R.string.app_name))
             .setContentText(Playback.artist ?: getString(if (playing) R.string.playback_playing else R.string.playback_paused))
             .setContentIntent(open)
+            // The cover again, for Android versions and launchers that draw
+            // the notification itself rather than the media session.
+            .setLargeIcon(Playback.artwork)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
@@ -182,7 +159,7 @@ class PlaybackService : Service() {
             .addAction(action(R.drawable.ic_stop, R.string.playback_stop, ACTION_STOP))
             .setStyle(
                 Notification.MediaStyle()
-                    .setMediaSession(session.sessionToken)
+                    .setMediaSession(SystemSession.get(this).sessionToken)
                     .setShowActionsInCompactView(0, 1, 2),
             )
             .build()
@@ -247,16 +224,19 @@ class PlaybackService : Service() {
         private const val ACTION_PREVIOUS = "io.github.kemonoelite.sabiresonance.PREVIOUS"
         private const val ACTION_STOP = "io.github.kemonoelite.sabiresonance.STOP"
 
-        private const val SESSION_ACTIONS = PlaybackState.ACTION_PLAY or
-            PlaybackState.ACTION_PAUSE or
-            PlaybackState.ACTION_PLAY_PAUSE or
-            PlaybackState.ACTION_SKIP_TO_NEXT or
-            PlaybackState.ACTION_SKIP_TO_PREVIOUS or
-            PlaybackState.ACTION_STOP
-
         /** Whether the service is up. Main thread only. */
         var running = false
             private set
+
+        private var instance: PlaybackService? = null
+
+        /**
+         * Stop pressed on the media session (lock screen, car): stops the
+         * audio and takes the notification away.
+         */
+        fun quit() {
+            instance?.quit() ?: Playback.stop()
+        }
 
         /**
          * Starts the service unless it is already running. Android only allows

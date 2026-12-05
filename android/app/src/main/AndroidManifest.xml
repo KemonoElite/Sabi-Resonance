@@ -26,6 +26,15 @@
         android:theme="@style/Theme.Sabi"
         android:supportsRtl="true">
 
+        <!-- Android Auto: a media app (res/xml/automotive_app_desc.xml), and
+             the icon the car shows on its notifications. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <meta-data
+            android:name="com.google.android.gms.car.notification.SmallIcon"
+            android:resource="@drawable/ic_notification" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -61,5 +70,17 @@
             android:name=".PlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- What Android Auto connects to (see CarBrowserService). Exported
+             because the car is another app; it only answers Android Auto,
+             the assistant and the system. -->
+        <service
+            android:name=".CarBrowserService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
