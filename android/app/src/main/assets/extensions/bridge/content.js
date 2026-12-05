@@ -179,38 +179,74 @@
   }));
 
   // -- The bottom bar --
+  //
+  // Home, Search and Your Library are buttons without links (and their labels
+  // are translated), so the bar is found from its "Get App" tab instead:
+  //   1. a link to the app download page ("/download"), or a link or button
+  //      saying "Get App", near the bottom of the screen;
+  //   2. failing that, whatever sits at the right end of the bottom edge of
+  //      the screen, if it is the last of four or more tabs of about equal
+  //      width that each have an icon (so the now-playing bar, with its
+  //      wide title and small buttons, never passes for it).
+  // From there, the tab is the largest block around it that is still one of
+  // the bar's children, and the bar is the full-width row that holds it.
 
-  const SEARCH = 'a[href="/search"], a[href^="/search/"], a[href^="/search?"]';
-  const LIBRARY = 'a[href^="/collection"]';
-  // What "Get App" links to, if it is a link.
-  const GET_APP = 'a[href*="download" i], a[href*="/get-app" i], a[href*="/app?" i], a[href*="apps.apple.com"], a[href*="play.google.com"]';
-  const GET_APP_TEXT = /^get( the)? app$/i;
+  const GET_APP = 'a[href*="/download"], a[href*="download" i], a[href*="apps.apple.com"], a[href*="play.google.com"]';
+  const GET_APP_TEXT = /^(get|install)( the)? app$/i;
 
-  /** The bar holding both Search and Your Library near the bottom of the screen, or null. */
-  const findBar = () => {
-    for (const search of document.querySelectorAll(SEARCH)) {
-      for (const library of document.querySelectorAll(LIBRARY)) {
-        let bar = search.parentElement;
-        while (bar && !bar.contains(library)) bar = bar.parentElement;
-        if (!bar || bar === document.body || bar === document.documentElement) continue;
-        const r = bar.getBoundingClientRect();
-        if (r.height > 0 && r.bottom > window.innerHeight * 0.6 && bar.children.length >= 3) return bar;
+  const rectOf = (el) => el.getBoundingClientRect();
+  const nearBottom = (el) => {
+    const r = rectOf(el);
+    return r.height > 0 && r.bottom > window.innerHeight * 0.6;
+  };
+
+  /** The bar and the tab that holds [inside], or null. */
+  const barAround = (inside) => {
+    for (let tab = inside; tab && tab.parentElement; tab = tab.parentElement) {
+      const bar = tab.parentElement;
+      if (bar === document.body || bar === document.documentElement) return null;
+      const r = rectOf(bar);
+      if (r.width >= window.innerWidth * 0.8 && r.height > 0 && r.height < 200 && nearBottom(bar) && bar.children.length >= 3) {
+        return { bar, getApp: tab };
       }
     }
     return null;
   };
 
-  /** The bar's "Get App" tab: the child of [bar] that isn't Home, Search or Your Library. */
-  const findGetApp = (bar) => {
-    const tabs = [...bar.children].filter((c) => !c.hasAttribute("data-sabi-tab"));
-    const byLink = tabs.find((c) => c.matches(GET_APP) || c.querySelector(GET_APP));
-    if (byLink) return byLink;
-    const byText = tabs.find((c) => GET_APP_TEXT.test((c.textContent || "").trim()));
-    if (byText) return byText;
-    // Otherwise the tab that holds none of the player's own pages.
-    const own = (c) => c.matches('a[href^="/"]') || !!c.querySelector('a[href^="/"]');
-    const others = tabs.filter((c) => !own(c));
-    return others.length === 1 ? others[0] : null;
+  /** True if [bar]'s visible children look like a row of tabs ending with [tab]. */
+  const looksLikeTabs = (bar, tab) => {
+    const tabs = [...bar.children].filter((c) => !c.hasAttribute("data-sabi-tab") && rectOf(c).width > 0);
+    if (tabs.length < 4 || tabs[tabs.length - 1] !== tab) return false;
+    const widths = tabs.map((c) => rectOf(c).width);
+    if (Math.max(...widths) > Math.min(...widths) * 1.5) return false;
+    return tabs.every((c) => c.querySelector("svg, img"));
+  };
+
+  /** { bar, getApp } for the player's bottom bar, or null. */
+  const findGetApp = () => {
+    // Already moved in: the bar is our tab's parent, "Get App" the one we hid.
+    if (tab && tab.isConnected && hiddenTab && hiddenTab.parentElement === tab.parentElement) {
+      return { bar: tab.parentElement, getApp: hiddenTab };
+    }
+    // 1. By what "Get App" is.
+    const marked = [...document.querySelectorAll(GET_APP)];
+    for (const el of document.querySelectorAll('a, button, [role="button"], [role="link"]')) {
+      if (GET_APP_TEXT.test((el.textContent || "").trim()) || GET_APP_TEXT.test(el.getAttribute("aria-label") || "")) marked.push(el);
+    }
+    for (const el of marked) {
+      if (el.closest("[data-sabi-tab]") || !nearBottom(el)) continue;
+      const found = barAround(el);
+      if (found) return found;
+    }
+    // 2. By where it is: the right end of the bottom edge.
+    for (let dy = 6; dy < 140; dy += 8) {
+      const el = document.elementFromPoint(window.innerWidth * 0.875, window.innerHeight - dy);
+      if (!el || el === document.body || el === document.documentElement || el.closest("#__sabi_gear, #__sabi_settings")) continue;
+      const found = barAround(el);
+      if (found && looksLikeTabs(found.bar, found.getApp)) return found;
+      break; // the first thing at the bottom edge is the bar, or there is none
+    }
+    return null;
   };
 
   // -- The Settings tab --
@@ -289,14 +325,13 @@
 
   /** Puts the Settings tab in the bar; false if there is no bar to put it in. */
   const placeTab = () => {
-    const bar = findBar();
-    if (!bar) {
+    const found = findGetApp();
+    if (!found) {
       if (tab) tab.remove();
       tab = null;
       return false;
     }
-    const getApp = findGetApp(bar);
-    if (!getApp) return !!(tab && bar.contains(tab));
+    const { bar, getApp } = found;
     if (hiddenTab !== getApp) {
       if (hiddenTab) hiddenTab.style.removeProperty("display");
       hiddenTab = getApp;

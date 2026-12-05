@@ -170,9 +170,10 @@ it.
 
 Tap **Settings** in the player's bottom bar. It takes the place of the
 player's "Get App" tab (which only sends you to the app store), with a gear
-icon and the label in the app's language. The bar is found by its links to
-Search and Your Library rather than by the player's class names, so it should
-survive most redesigns; when there is no such bar (the desktop layout, or a
+icon and the label in the app's language. The bar is found from its "Get App"
+tab (its link to the download page, its label, or failing both its place at
+the right end of a row of equal tabs at the bottom of the screen) rather than
+by the player's class names, so it should survive most redesigns; when there is no such bar (the desktop layout, or a
 redesign it doesn't recognise) a gear button appears in the top right corner
 of the home page instead. Long-pressing the app icon and picking **Settings**
 works on every page.
