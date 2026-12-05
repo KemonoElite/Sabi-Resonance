@@ -11,3 +11,15 @@
 /android/build
 /android/app/build
 /android/local.properties
+
+# Built by `just build-android` / downloaded by `just ublock`
+/android/app/src/main/jniLibs
+/android/app/src/main/assets/extensions/ublock
+
+# `just vendor`
+/.cargo
+/vendor
+/vendor.tar
+
+# Nix
+/result
