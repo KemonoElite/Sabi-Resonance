@@ -227,7 +227,7 @@ class MainActivity : ComponentActivity() {
     private var settingsWanted = false
 
     /**
-     * Opens Sabi's settings without the page's Settings tab: the launcher
+     * Opens Sabi's settings without the page's gear button: the launcher
      * shortcut ("Sabi settings") works on every page.
      */
     private fun openSettings() {
