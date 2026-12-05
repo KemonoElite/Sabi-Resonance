@@ -148,7 +148,11 @@ treats the ad as played and moves on.
   it does: a block, at least card-sized, around links to Spotify's Premium or
   purchase pages (or a button saying "Premium"), with a close button or a
   second way to buy, that holds no music and none of the app's own controls
-  (search, navigation, now-playing bar). Music rows, the greeting, the top bar
+  (search, navigation, now-playing bar). Each card is found from its own close
+  button, so two cards are never merged into one block with the greeting.
+  The player rebuilds the home page each time you go back to it; the script
+  looks at what was just added before the page is drawn, so a rebuilt card
+  never shows, not even for a frame. Music rows, the greeting, the top bar
   and the bottom navigation are never touched.
 
 Everything that depends on how the player serves ads or looks is in the lists at

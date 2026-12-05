@@ -108,9 +108,12 @@
   const isPage = (el) => !el || el === document.body || el === document.documentElement;
   const holdsSomethingToKeep = (el) => el.matches(KEEP) || !!el.querySelector(KEEP) || !!el.querySelector(MUSIC);
 
-  // A close button: a button that isn't itself a way to buy Premium.
+  // A close button: a button that isn't itself a way to buy Premium (and
+  // isn't in a card already hidden).
   const hasCloseButton = (el) =>
-    [...el.querySelectorAll('button, [role="button"]')].some((b) => !isUpsellControl(b) && !b.closest("a"));
+    [...el.querySelectorAll('button, [role="button"]')].some(
+      (b) => !isUpsellControl(b) && !b.closest("a") && !b.closest("[data-sabi-upsell]"),
+    );
 
   /** The upsell card around [control], or null if it doesn't sit in one. */
   const upsellCardAround = (control) => {
@@ -118,22 +121,24 @@
     let top = null;
     for (let el = control.parentElement; !isPage(el) && !holdsSomethingToKeep(el); el = el.parentElement) top = el;
     if (!top) return null;
-    const calls = [...top.querySelectorAll("*")].filter(isUpsellControl);
+    // Ways to buy that show, and aren't in a card already hidden.
+    const calls = [...top.querySelectorAll("*")].filter(
+      (c) => isUpsellControl(c) && !c.closest("[data-sabi-upsell]") && heightOf(c) > 0,
+    );
 
-    // Inside that, the smallest block holding all its Premium links (and, if
-    // there is one, its close button): the card itself, without the greeting
-    // or anything else that happens to share the block.
-    const smallest = (needClose) => {
+    // Inside that, the smallest card-sized block around this one that has
+    // its own close button: the card itself, without the greeting or
+    // another card that happens to share the block.
+    const smallest = (fits) => {
       for (let el = control.parentElement; ; el = el.parentElement) {
-        if (calls.every((c) => el.contains(c)) && heightOf(el) >= UPSELL_MIN_HEIGHT && (!needClose || hasCloseButton(el))) {
-          return el;
-        }
+        if (heightOf(el) >= UPSELL_MIN_HEIGHT && fits(el)) return el;
         if (el === top) return null;
       }
     };
     // Without a close button it takes two ways to buy (say "Try..." and
-    // "View all plans") before a block counts as a card.
-    let card = smallest(true) || (calls.length >= 2 ? smallest(false) : null);
+    // "View all plans") in the same block before it counts as a card.
+    const twoWays = (el) => calls.filter((c) => el.contains(c)).length >= 2;
+    let card = smallest(hasCloseButton) || smallest(twoWays);
     if (!card) return null;
 
     // Plus any wrappers around it that hold nothing else, so no gap is left.
@@ -141,20 +146,44 @@
     return heightOf(card) <= window.innerHeight * 0.8 ? card : null;
   };
 
-  const hideUpsells = () => {
-    const found = new Set(document.querySelectorAll(UPSELL_LINKS));
-    for (const el of document.querySelectorAll(CONTROLS)) if (isUpsellControl(el)) found.add(el);
-    for (const control of found) {
-      if (control.closest("[data-sabi-upsell]") || heightOf(control) === 0) continue;
+  /** Hides the card around each of [controls] that sits in one; true if one wasn't laid out yet. */
+  const hideAround = (controls) => {
+    let notYet = false;
+    for (const control of controls) {
+      if (control.closest("[data-sabi-upsell]")) continue;
+      if (heightOf(control) === 0) {
+        notYet = true;
+        continue;
+      }
       const card = upsellCardAround(control);
       if (card) card.setAttribute("data-sabi-upsell", "");
     }
+    return notYet;
   };
 
-  // The home page is rebuilt as you move around, so look again whenever it
-  // changes (at most every 300 ms).
+  const hideUpsells = () => {
+    const found = new Set(document.querySelectorAll(UPSELL_LINKS));
+    for (const el of document.querySelectorAll(CONTROLS)) if (isUpsellControl(el)) found.add(el);
+    hideAround(found);
+  };
+
+  // The ways to buy inside what was just added to the page.
+  const upsellControlsIn = (node) => {
+    const found = new Set();
+    if (isUpsellControl(node)) found.add(node);
+    for (const el of node.querySelectorAll(UPSELL_LINKS)) found.add(el);
+    for (const el of node.querySelectorAll(CONTROLS)) if (isUpsellControl(el)) found.add(el);
+    return found;
+  };
+
+  // The home page is rebuilt each time you go back to it, card included.
+  // Mutation observers run before the page is next drawn, so a card is
+  // hidden here before it can show even for a frame: only what was just
+  // added is looked at, so this stays cheap however busy the page is.
+  // A card that isn't laid out yet is looked at again just before the next
+  // frame, and a full sweep a moment later catches anything missed.
   let upsellPending = false;
-  const scheduleUpsells = () => {
+  const sweepSoon = () => {
     if (upsellPending) return;
     upsellPending = true;
     setTimeout(() => {
@@ -162,9 +191,31 @@
       try {
         hideUpsells();
       } catch (_) {}
-    }, 300);
+    }, 100);
   };
-  new MutationObserver(scheduleUpsells).observe(document.documentElement, { childList: true, subtree: true });
+  const scheduleUpsells = () => {
+    try {
+      hideUpsells();
+    } catch (_) {}
+  };
+  new MutationObserver((mutations) => {
+    try {
+      const controls = new Set();
+      for (const m of mutations) {
+        for (const n of m.addedNodes) {
+          if (n.nodeType === 1) for (const c of upsellControlsIn(n)) controls.add(c);
+        }
+      }
+      if (controls.size && hideAround(controls)) {
+        requestAnimationFrame(() => {
+          try {
+            hideAround(controls);
+          } catch (_) {}
+        });
+      }
+    } catch (_) {}
+    sweepSoon();
+  }).observe(document.documentElement, { childList: true, subtree: true });
 
   // ---- Telling that an ad is playing ----------------------------------------
 

@@ -278,6 +278,8 @@
       for (const name of ["href", "target", "rel", "id", "data-testid", "aria-label", "aria-current", "title"]) e.removeAttribute(name);
     }
     t.setAttribute("data-sabi-tab", "");
+    // The copy must show even if "Get App" was already hidden when it was made.
+    t.style.removeProperty("display");
     t.setAttribute("role", "button");
     t.setAttribute("tabindex", "0");
     t.style.cursor = "pointer";
@@ -336,12 +338,13 @@
       if (hiddenTab) hiddenTab.style.removeProperty("display");
       hiddenTab = getApp;
     }
-    getApp.style.setProperty("display", "none", "important");
-    // A fresh copy when the player has redrawn its bar.
+    // A fresh copy when the player has redrawn its bar, made before
+    // "Get App" is hidden so it doesn't copy that.
     if (!tab || tab.parentElement !== bar) {
       if (tab) tab.remove();
       tab = makeTab(getApp);
     }
+    getApp.style.setProperty("display", "none", "important");
     if (tab.previousElementSibling !== getApp) getApp.after(tab);
     return true;
   };
