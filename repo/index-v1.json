@@ -1,0 +1,218 @@
+{
+  "repo": {
+    "timestamp": 1796623398000,
+    "version": 20002,
+    "name": "Sabi Resonance",
+    "icon": "icon.png",
+    "address": "https://kemonoelite.github.io/Sabi-Resonance/repo",
+    "description": "Sabi Resonance, a lightweight web music player client with uBlock Origin. Every APK here is built from https://github.com/KemonoElite/sabi-resonance by GitHub Actions."
+  },
+  "requests": {
+    "install": [],
+    "uninstall": []
+  },
+  "apps": [
+    {
+      "antiFeatures": [
+        "NonFreeNet"
+      ],
+      "authorName": "KemonoElite",
+      "categories": [
+        "Internet"
+      ],
+      "changelog": "https://github.com/KemonoElite/sabi-resonance/releases",
+      "suggestedVersionCode": "2001",
+      "description": "Sabi Resonance shows a web music player in Mozilla's GeckoView engine, with uBlock Origin built in, and the logic written in Rust.\n\n* uBlock Origin with its filter lists, rules and element picker\n* Player links open in the app; other sites open in your browser\n* Keeps playing in the background, with media controls on the lock screen\n* Desktop layout, immersive mode, pinch to zoom (each optional)\n\nNeeds an account with the service. Not made or supported by the service, and\nits web player isn't designed for phones, so some things may not work.\n\nEach release bundles the newest GeckoView and uBlock Origin.",
+      "issueTracker": "https://github.com/KemonoElite/sabi-resonance/issues",
+      "license": "GPL-3.0-only",
+      "name": "Sabi Resonance",
+      "sourceCode": "https://github.com/KemonoElite/sabi-resonance",
+      "summary": "Lightweight web music player with uBlock Origin built in",
+      "webSite": "https://github.com/KemonoElite/sabi-resonance",
+      "added": 1796259689000,
+      "packageName": "io.github.kemonoelite.sabiresonance",
+      "lastUpdated": 1796623381000
+    }
+  ],
+  "packages": {
+    "io.github.kemonoelite.sabiresonance": [
+      {
+        "added": 1796623381000,
+        "apkName": "io.github.kemonoelite.sabiresonance_2001.apk",
+        "hash": "2117073a384b12604dfc74af169cb0d52731f8ff822e5ceab12eb37be25498e2",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "nativecode": [
+          "arm64-v8a"
+        ],
+        "packageName": "io.github.kemonoelite.sabiresonance",
+        "sig": "7b78d49945c80726a90f5a73ea5b8fc4",
+        "signer": "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9",
+        "size": 104575745,
+        "targetSdkVersion": 35,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            null
+          ],
+          [
+            "android.permission.POST_NOTIFICATIONS",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.ACCESS_WIFI_STATE",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            null
+          ],
+          [
+            "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 2001,
+        "versionName": "0.2.1"
+      },
+      {
+        "added": 1796460027000,
+        "apkName": "io.github.kemonoelite.sabiresonance_1008.apk",
+        "hash": "cd2d8f4a43caf3b9c177fbb4c008b981dbe55c80d73a7d52dca8857edfe30476",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "nativecode": [
+          "arm64-v8a"
+        ],
+        "packageName": "io.github.kemonoelite.sabiresonance",
+        "sig": "7b78d49945c80726a90f5a73ea5b8fc4",
+        "signer": "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9",
+        "size": 104575745,
+        "targetSdkVersion": 35,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            null
+          ],
+          [
+            "android.permission.POST_NOTIFICATIONS",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.ACCESS_WIFI_STATE",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            null
+          ],
+          [
+            "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 1008,
+        "versionName": "0.1.8"
+      },
+      {
+        "added": 1796459077000,
+        "apkName": "io.github.kemonoelite.sabiresonance_1007.apk",
+        "hash": "314e0c664eb5425cf6b85d880824f2e6eed52fe2999a66896f15c4acb6a2d879",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "nativecode": [
+          "arm64-v8a"
+        ],
+        "packageName": "io.github.kemonoelite.sabiresonance",
+        "sig": "7b78d49945c80726a90f5a73ea5b8fc4",
+        "signer": "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9",
+        "size": 104575745,
+        "targetSdkVersion": 35,
+        "uses-permission": [
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            null
+          ],
+          [
+            "android.permission.POST_NOTIFICATIONS",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.ACCESS_WIFI_STATE",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            null
+          ],
+          [
+            "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 1007,
+        "versionName": "0.1.7"
+      }
+    ]
+  }
+}

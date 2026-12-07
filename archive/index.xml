@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fdroid>
+	<repo icon="icon.png" name="Sabi Resonance (older versions)" pubkey="308205853082036da00302010202080704ede7e191d72b300d06092a864886f70d01010c050030703110300e06035504061307556e6b6e6f776e3110300e06035504081307556e6b6e6f776e3110300e06035504071307556e6b6e6f776e3110300e060355040a1307556e6b6e6f776e3110300e060355040b1307556e6b6e6f776e311430120603550403130b4b656d6f6e6f456c6974653020170d3236313230333030343531345a180f32303534303432303030343531345a30703110300e06035504061307556e6b6e6f776e3110300e06035504081307556e6b6e6f776e3110300e06035504071307556e6b6e6f776e3110300e060355040a1307556e6b6e6f776e3110300e060355040b1307556e6b6e6f776e311430120603550403130b4b656d6f6e6f456c69746530820222300d06092a864886f70d01010105000382020f003082020a0282020100ce4df05e1f6071651b596430d5c8bb0a96f154d2c1f32f6331dc88390fe02aa32754b4c0c3498178675942b1f657840eccc5216e69a405544d67ed5eca28f220d9c40433e2e8fe82ab7dda17c70c598cec99468495952739f8f11bbd1cac5bf9e954def6b7faf4130258e38aa4e8b7236df5412d7504d105eb3df228d67a97030f3f8cd14c49df97ad225378c5a051247111e4eacf35ce1c5b4d5eac3e610ddf8a5d4ad22e530ecdd0ebc71433cb344794c836147f4af25c7912bd793953cbe085a6bda72327ed0ebb31c4d749e85bd32ce402442e992ef9ae50a29b7e7b417e914c5ac6dd623250cf88017df46130903996402dd8690eff10f9874fc8ef75e05e30fb5825e30252c52f8794bbf36b5c5ef6d25f4bd6f2c8941df8c85120019fcb300cc5d7b45de1f88e198653d2547d256bf92f5458afa748ab4c853a396100ff0513546b7892c90c718c19f2bb3a54e3a62f4a1d58fe21de1449607f063d1037a22ab2b3cd6a9f90965d7b63464e52daff51d6a5b3e391153cd87ef31344f642a4b4fc806d672ad5314e3600cee51f89d3889faf9f49b038d91dab52981d4bc25589a7d28042e531340a147d9549bd90733ce271c8e1519af37cd5b7588e14a35e7b7b9c5135023a502965e60625c7f6129721db58c4a497fb269b6bf61a538b9762a323db3629bdf8ef7dea192a73b6bca295371d240a549fefe7a96eebf50203010001a321301f301d0603551d0e041604146a3f75037fa55557e7e636329c13fa7c9c0fc667300d06092a864886f70d01010c05000382020100cc73856c50876562d58daacd86061792ba57c8a9728a3dbe9eff3ff77eb95f12bf5385a1d9b7d92c7e5680bdaecc011a51342bfd94812e7eff644b91c318d1fab20eac3c08facdce4c04f643fac5a858030e312a0605d65f1f51862ce2d8e63e20234de938aaea4340aaa9c9a133bd4f09c5866b9bdc6d58aa9d5d51088d5cd6ce9a3be8b99dc2c0f2933a2ad551204c5803e8f6f1fbc6fee89a34ee2ffec7916b65f236a7f2202bc8b22fb288763efb079c338b30dd22f327d7361a9e9ba8014ee9a170ee901996dbc0c695223b394c7ac898d50c1d3ddc86721406c282729dc597ed8a3d9f255f600f25a9f17ad21486640d69c8660155848dfaa3638e76ad429afd94985458ce6cf2ca9324dc66c57dc6bbc432411b0c6e25d59f0fd55da370735e585969882e3a978c6f82d5ee1ae162ee5788b7f3707d0ffe85e20bc32a10463043cb94f6d591f7f8c4bac18a27eb9caf8049993b4dfd6b1a9a676970289760bdf2b3a5b18de6a3960a869722dd8ecf6a4dcb1990db05c350d779e1629a10041903655ac28ef2099299ab04ae4ff035db9cc461a20a22b3bfa177379ef876b7021ac49d404831d74ba9d16e1add461fc8aa9475b59f30a1ddfd25f4539513e8bc72455c0e08ef48dae5728f4df95ddcc2204e5e6e6425a7d5ac823949ec2336dd33e9c37e609dcc39378adecd9f7cb41affb79bd8413d7f357c24699936" timestamp="1796623394" url="https://kemonoelite.github.io/Sabi-Resonance/archive" version="20002">
+		<description>Older Sabi Resonance releases, kept for downgrading.</description>
+	</repo>
+	<application id="io.github.kemonoelite.sabiresonance">
+		<id>io.github.kemonoelite.sabiresonance</id>
+		<added>2026-12-03</added>
+		<lastupdated>2026-12-07</lastupdated>
+		<name>Sabi Resonance</name>
+		<summary>Lightweight web music player with uBlock Origin built in</summary>
+		<desc>Sabi Resonance shows a web music player in Mozilla's GeckoView engine, with uBlock Origin built in, and the logic written in Rust.
+
+* uBlock Origin with its filter lists, rules and element picker
+* Player links open in the app; other sites open in your browser
+* Keeps playing in the background, with media controls on the lock screen
+* Desktop layout, immersive mode, pinch to zoom (each optional)
+
+Needs an account with the service. Not made or supported by the service, and
+its web player isn't designed for phones, so some things may not work.
+
+Each release bundles the newest GeckoView and uBlock Origin.</desc>
+		<license>GPL-3.0-only</license>
+		<categories>Internet</categories>
+		<category>Internet</category>
+		<web>https://github.com/KemonoElite/sabi-resonance</web>
+		<source>https://github.com/KemonoElite/sabi-resonance</source>
+		<tracker>https://github.com/KemonoElite/sabi-resonance/issues</tracker>
+		<changelog>https://github.com/KemonoElite/sabi-resonance/releases</changelog>
+		<author>KemonoElite</author>
+		<marketversion></marketversion>
+		<marketvercode>1006</marketvercode>
+		<antifeatures>NonFreeNet</antifeatures>
+		<package>
+			<version>0.1.6</version>
+			<versioncode>1006</versioncode>
+			<apkname>io.github.kemonoelite.sabiresonance_1006.apk</apkname>
+			<hash type="sha256">22b9e7d5257e10da3e02e4450646f1a31acac04d78cb535de305a58ccaea0b9e</hash>
+			<size>104567497</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>35</targetSdkVersion>
+			<added>2026-12-05</added>
+			<sig>7b78d49945c80726a90f5a73ea5b8fc4</sig>
+			<permissions>ACCESS_NETWORK_STATE,ACCESS_WIFI_STATE,FOREGROUND_SERVICE,FOREGROUND_SERVICE_MEDIA_PLAYBACK,INTERNET,MODIFY_AUDIO_SETTINGS,POST_NOTIFICATIONS,REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,WAKE_LOCK,io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a</nativecode>
+		</package>
+		<package>
+			<version>0.1.5</version>
+			<versioncode>1005</versioncode>
+			<apkname>io.github.kemonoelite.sabiresonance_1005.apk</apkname>
+			<hash type="sha256">6d6042cd50b5607e2f86ecf4e3152966abd43587e052e7a23e299c34949dae43</hash>
+			<size>104563401</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>35</targetSdkVersion>
+			<added>2026-12-05</added>
+			<sig>7b78d49945c80726a90f5a73ea5b8fc4</sig>
+			<permissions>ACCESS_NETWORK_STATE,ACCESS_WIFI_STATE,FOREGROUND_SERVICE,FOREGROUND_SERVICE_MEDIA_PLAYBACK,INTERNET,MODIFY_AUDIO_SETTINGS,POST_NOTIFICATIONS,REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,WAKE_LOCK,io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a</nativecode>
+		</package>
+		<package>
+			<version>0.1.3</version>
+			<versioncode>1003</versioncode>
+			<apkname>io.github.kemonoelite.sabiresonance_1003.apk</apkname>
+			<hash type="sha256">53c8906d67dc198fffd41603b1c4c54157c783b1fca5f02a94bc6b48cd98a148</hash>
+			<size>104563308</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>35</targetSdkVersion>
+			<added>2026-12-04</added>
+			<sig>7b78d49945c80726a90f5a73ea5b8fc4</sig>
+			<permissions>ACCESS_NETWORK_STATE,ACCESS_WIFI_STATE,FOREGROUND_SERVICE,FOREGROUND_SERVICE_MEDIA_PLAYBACK,INTERNET,MODIFY_AUDIO_SETTINGS,POST_NOTIFICATIONS,REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,WAKE_LOCK,io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a</nativecode>
+		</package>
+		<package>
+			<version>0.1.2</version>
+			<versioncode>1002</versioncode>
+			<apkname>io.github.kemonoelite.sabiresonance_1002.apk</apkname>
+			<hash type="sha256">805d9919ed01a6e696e8ca7a46e675e48322a7a5ae78e03f91b1c1913685c43c</hash>
+			<size>104632940</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>35</targetSdkVersion>
+			<added>2026-12-03</added>
+			<sig>7b78d49945c80726a90f5a73ea5b8fc4</sig>
+			<permissions>ACCESS_NETWORK_STATE,ACCESS_WIFI_STATE,FOREGROUND_SERVICE,FOREGROUND_SERVICE_MEDIA_PLAYBACK,INTERNET,MODIFY_AUDIO_SETTINGS,POST_NOTIFICATIONS,REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,WAKE_LOCK,io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a</nativecode>
+		</package>
+		<package>
+			<version>0.1.1</version>
+			<versioncode>1001</versioncode>
+			<apkname>io.github.kemonoelite.sabiresonance_1001.apk</apkname>
+			<hash type="sha256">0fcc6197498fccc12f4acfb1bc39665daab35ecdabc3b80a74201600a96235a7</hash>
+			<size>104620316</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>35</targetSdkVersion>
+			<added>2026-12-03</added>
+			<sig>7b78d49945c80726a90f5a73ea5b8fc4</sig>
+			<permissions>ACCESS_NETWORK_STATE,INTERNET,MODIFY_AUDIO_SETTINGS,REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,WAKE_LOCK,io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a</nativecode>
+		</package>
+		<package>
+			<version>0.1.0</version>
+			<versioncode>1000</versioncode>
+			<apkname>io.github.kemonoelite.sabiresonance_1000.apk</apkname>
+			<hash type="sha256">3d902f74698f87089de5592a8a0d08fc94b84fc0d4a5ca9dbb90b3076bffd46a</hash>
+			<size>103761243</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>35</targetSdkVersion>
+			<added>2026-12-03</added>
+			<sig>7b78d49945c80726a90f5a73ea5b8fc4</sig>
+			<permissions>ACCESS_NETWORK_STATE,INTERNET,MODIFY_AUDIO_SETTINGS,WAKE_LOCK,io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a</nativecode>
+		</package>
+	</application>
+</fdroid>

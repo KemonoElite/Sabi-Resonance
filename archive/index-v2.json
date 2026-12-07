@@ -1,0 +1,404 @@
+{
+  "repo": {
+    "name": {
+      "en-US": "Sabi Resonance (older versions)"
+    },
+    "description": {
+      "en-US": "Older Sabi Resonance releases, kept for downgrading."
+    },
+    "icon": {
+      "en-US": {
+        "name": "/icons/icon.png",
+        "sha256": "815a462ba49709c1c3be03338e8e5079d101bb4a68f7de84e805d8a88fb18a0c",
+        "size": 16833
+      }
+    },
+    "address": "https://kemonoelite.github.io/Sabi-Resonance/archive",
+    "timestamp": 1796623394000,
+    "antiFeatures": {
+      "NonFreeNet": {
+        "name": {
+          "en-US": "Non-Free Network Services"
+        },
+        "description": {
+          "en-US": "This app promotes or depends entirely on a non-free network service."
+        }
+      }
+    },
+    "categories": {
+      "Internet": {
+        "name": {
+          "en-US": "Internet"
+        }
+      }
+    }
+  },
+  "packages": {
+    "io.github.kemonoelite.sabiresonance": {
+      "metadata": {
+        "added": 1796259689000,
+        "categories": [
+          "Internet"
+        ],
+        "changelog": "https://github.com/KemonoElite/sabi-resonance/releases",
+        "issueTracker": "https://github.com/KemonoElite/sabi-resonance/issues",
+        "lastUpdated": 1796623381000,
+        "license": "GPL-3.0-only",
+        "sourceCode": "https://github.com/KemonoElite/sabi-resonance",
+        "webSite": "https://github.com/KemonoElite/sabi-resonance",
+        "authorName": "KemonoElite",
+        "name": {
+          "en-US": "Sabi Resonance"
+        },
+        "summary": {
+          "en-US": "Lightweight web music player with uBlock Origin built in"
+        },
+        "description": {
+          "en-US": "Sabi Resonance shows a web music player in Mozilla's GeckoView engine, with uBlock Origin built in, and the logic written in Rust.\n\n* uBlock Origin with its filter lists, rules and element picker\n* Player links open in the app; other sites open in your browser\n* Keeps playing in the background, with media controls on the lock screen\n* Desktop layout, immersive mode, pinch to zoom (each optional)\n\nNeeds an account with the service. Not made or supported by the service, and\nits web player isn't designed for phones, so some things may not work.\n\nEach release bundles the newest GeckoView and uBlock Origin."
+        },
+        "preferredSigner": "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9"
+      },
+      "versions": {
+        "22b9e7d5257e10da3e02e4450646f1a31acac04d78cb535de305a58ccaea0b9e": {
+          "added": 1796457186000,
+          "file": {
+            "name": "/io.github.kemonoelite.sabiresonance_1006.apk",
+            "sha256": "22b9e7d5257e10da3e02e4450646f1a31acac04d78cb535de305a58ccaea0b9e",
+            "size": 104567497
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a"
+            ],
+            "versionName": "0.1.6",
+            "versionCode": 1006,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+              },
+              {
+                "name": "android.permission.POST_NOTIFICATIONS"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.ACCESS_WIFI_STATE"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.MODIFY_AUDIO_SETTINGS"
+              },
+              {
+                "name": "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          },
+          "antiFeatures": {
+            "NonFreeNet": {
+              "en-US": "Sabi Resonance is a client for a proprietary online service."
+            }
+          }
+        },
+        "6d6042cd50b5607e2f86ecf4e3152966abd43587e052e7a23e299c34949dae43": {
+          "added": 1796456027000,
+          "file": {
+            "name": "/io.github.kemonoelite.sabiresonance_1005.apk",
+            "sha256": "6d6042cd50b5607e2f86ecf4e3152966abd43587e052e7a23e299c34949dae43",
+            "size": 104563401
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a"
+            ],
+            "versionName": "0.1.5",
+            "versionCode": 1005,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+              },
+              {
+                "name": "android.permission.POST_NOTIFICATIONS"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.ACCESS_WIFI_STATE"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.MODIFY_AUDIO_SETTINGS"
+              },
+              {
+                "name": "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          },
+          "antiFeatures": {
+            "NonFreeNet": {
+              "en-US": "Sabi Resonance is a client for a proprietary online service."
+            }
+          }
+        },
+        "53c8906d67dc198fffd41603b1c4c54157c783b1fca5f02a94bc6b48cd98a148": {
+          "added": 1796352012000,
+          "file": {
+            "name": "/io.github.kemonoelite.sabiresonance_1003.apk",
+            "sha256": "53c8906d67dc198fffd41603b1c4c54157c783b1fca5f02a94bc6b48cd98a148",
+            "size": 104563308
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a"
+            ],
+            "versionName": "0.1.3",
+            "versionCode": 1003,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+              },
+              {
+                "name": "android.permission.POST_NOTIFICATIONS"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.ACCESS_WIFI_STATE"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.MODIFY_AUDIO_SETTINGS"
+              },
+              {
+                "name": "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          },
+          "antiFeatures": {
+            "NonFreeNet": {
+              "en-US": "Sabi Resonance is a client for a proprietary online service."
+            }
+          }
+        },
+        "805d9919ed01a6e696e8ca7a46e675e48322a7a5ae78e03f91b1c1913685c43c": {
+          "added": 1796277219000,
+          "file": {
+            "name": "/io.github.kemonoelite.sabiresonance_1002.apk",
+            "sha256": "805d9919ed01a6e696e8ca7a46e675e48322a7a5ae78e03f91b1c1913685c43c",
+            "size": 104632940
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a"
+            ],
+            "versionName": "0.1.2",
+            "versionCode": 1002,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE"
+              },
+              {
+                "name": "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+              },
+              {
+                "name": "android.permission.POST_NOTIFICATIONS"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.ACCESS_WIFI_STATE"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.MODIFY_AUDIO_SETTINGS"
+              },
+              {
+                "name": "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          },
+          "antiFeatures": {
+            "NonFreeNet": {
+              "en-US": "Sabi Resonance is a client for a proprietary online service."
+            }
+          }
+        },
+        "0fcc6197498fccc12f4acfb1bc39665daab35ecdabc3b80a74201600a96235a7": {
+          "added": 1796261975000,
+          "file": {
+            "name": "/io.github.kemonoelite.sabiresonance_1001.apk",
+            "sha256": "0fcc6197498fccc12f4acfb1bc39665daab35ecdabc3b80a74201600a96235a7",
+            "size": 104620316
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a"
+            ],
+            "versionName": "0.1.1",
+            "versionCode": 1001,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.MODIFY_AUDIO_SETTINGS"
+              },
+              {
+                "name": "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          },
+          "antiFeatures": {
+            "NonFreeNet": {
+              "en-US": "Sabi Resonance is a client for a proprietary online service."
+            }
+          }
+        },
+        "3d902f74698f87089de5592a8a0d08fc94b84fc0d4a5ca9dbb90b3076bffd46a": {
+          "added": 1796259689000,
+          "file": {
+            "name": "/io.github.kemonoelite.sabiresonance_1000.apk",
+            "sha256": "3d902f74698f87089de5592a8a0d08fc94b84fc0d4a5ca9dbb90b3076bffd46a",
+            "size": 103761243
+          },
+          "manifest": {
+            "nativecode": [
+              "arm64-v8a"
+            ],
+            "versionName": "0.1.0",
+            "versionCode": 1000,
+            "usesSdk": {
+              "minSdkVersion": 26,
+              "targetSdkVersion": 35
+            },
+            "signer": {
+              "sha256": [
+                "9ab6a4104e4c31819a2a42d06a0515dbea3d17e779ebad673167a18523e47fb9"
+              ]
+            },
+            "usesPermission": [
+              {
+                "name": "android.permission.INTERNET"
+              },
+              {
+                "name": "android.permission.ACCESS_NETWORK_STATE"
+              },
+              {
+                "name": "android.permission.WAKE_LOCK"
+              },
+              {
+                "name": "android.permission.MODIFY_AUDIO_SETTINGS"
+              },
+              {
+                "name": "io.github.kemonoelite.sabiresonance.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+              }
+            ]
+          },
+          "antiFeatures": {
+            "NonFreeNet": {
+              "en-US": "Sabi Resonance is a client for a proprietary online service."
+            }
+          }
+        }
+      }
+    }
+  }
+}
