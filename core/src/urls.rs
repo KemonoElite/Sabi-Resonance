@@ -12,16 +12,18 @@ pub const LOGIN_URL: &str = "https://accounts.spotify.com/login?continue=https%3
 /// Where to open when Sabi Resonance isn't started from a link: the sign-in
 /// page on the first launch after install, the player's home page after that.
 pub fn start_url(first_run: bool) -> &'static str {
-    if first_run { LOGIN_URL } else { HOME_URL }
+    if first_run {
+        LOGIN_URL
+    } else {
+        HOME_URL
+    }
 }
 
-/// The user agent to send, or `""` for none.
+/// The user agent to send, or `""` to keep GeckoView's own Firefox one for the
+/// mobile or desktop mode (Firefox is a browser the web player supports).
 ///
-/// `""` means GeckoView sends its own Firefox user agent for the mobile or
-/// desktop mode, and Firefox is one of the browsers the web player
-/// supports.
-/// If a page ever needs a specific user agent, return it from here:
-/// the Android side applies whatever this returns.
+/// The Android side applies whatever this returns, so this is the one place to
+/// change if a page ever needs a specific user agent.
 pub fn user_agent(_desktop: bool) -> &'static str {
     ""
 }
@@ -29,7 +31,7 @@ pub fn user_agent(_desktop: bool) -> &'static str {
 /// What to do with a main-frame navigation.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Navigation {
-    /// Load it in the WebView.
+    /// Load it in the app.
     Allow,
     /// Cancel it and hand this (cleaned) URL to another app.
     OpenExternal(String),
@@ -43,15 +45,10 @@ const INTERNAL_DOMAINS: &[&str] = &["spotify.com"];
 /// Exact hosts of the "Continue with …" sign-in providers the player offers.
 /// Without these the redirect to the provider would open in the browser and
 /// the sign-in could never come back to the app.
-const SIGN_IN_HOSTS: &[&str] = &[
-    "accounts.google.com",
-    "appleid.apple.com",
-    "facebook.com",
-    "www.facebook.com",
-    "m.facebook.com",
-];
+const SIGN_IN_HOSTS: &[&str] =
+    &["accounts.google.com", "appleid.apple.com", "facebook.com", "www.facebook.com", "m.facebook.com"];
 
-/// True for pages that should load in the WebView.
+/// True for pages that should load inside the app.
 ///
 /// This checks the host, so a URL that merely *contains* the player's domain
 /// (for example in a query string) is not internal.
@@ -59,14 +56,16 @@ pub fn is_internal(url: &Url) -> bool {
     if !matches!(url.scheme(), "http" | "https") {
         return false;
     }
+    // The url crate lowercases hosts of http(s) URLs while parsing.
     let Some(host) = url.host_str() else {
         return false;
     };
-    let host = host.to_ascii_lowercase();
-    let on_domain = INTERNAL_DOMAINS
-        .iter()
-        .any(|d| host == *d || host.ends_with(&format!(".{d}")));
-    on_domain || SIGN_IN_HOSTS.contains(&host.as_str())
+    INTERNAL_DOMAINS.iter().any(|domain| is_on_domain(host, domain)) || SIGN_IN_HOSTS.contains(&host)
+}
+
+/// `host` is `domain` or one of its subdomains.
+fn is_on_domain(host: &str, domain: &str) -> bool {
+    host.strip_suffix(domain).is_some_and(|prefix| prefix.is_empty() || prefix.ends_with('.'))
 }
 
 /// Decides what happens when the page navigates to `url`.
@@ -75,7 +74,7 @@ pub fn classify(url: &Url) -> Navigation {
         return Navigation::Allow;
     }
     match url.scheme() {
-        // Internal WebView pages.
+        // The engine's own pages.
         "about" => Navigation::Allow,
         // Nothing useful to open in another app.
         "blob" | "data" | "javascript" => Navigation::Block,
@@ -91,23 +90,24 @@ fn is_tracking_param(name: &str) -> bool {
 }
 
 /// Removes click-tracking parameters (`fbclid`, `gclid`, `utm_*`) from a link
-/// that is about to open in another app. Returns the input unchanged if it
-/// can't be parsed.
+/// that is about to open in another app. Links without any, and links that
+/// can't be parsed, are returned unchanged.
 pub fn strip_tracking(link: &str) -> String {
     let Ok(mut url) = Url::parse(link) else {
         return link.to_owned();
     };
-    if url.query().is_some() {
-        let kept: Vec<(String, String)> = url
-            .query_pairs()
-            .filter(|(k, _)| !is_tracking_param(k))
-            .map(|(k, v)| (k.into_owned(), v.into_owned()))
-            .collect();
-        if kept.is_empty() {
-            url.set_query(None);
-        } else {
-            url.query_pairs_mut().clear().extend_pairs(kept);
-        }
+    if !url.query_pairs().any(|(name, _)| is_tracking_param(&name)) {
+        return link.to_owned();
+    }
+    let kept: Vec<(String, String)> = url
+        .query_pairs()
+        .filter(|(name, _)| !is_tracking_param(name))
+        .map(|(name, value)| (name.into_owned(), value.into_owned()))
+        .collect();
+    if kept.is_empty() {
+        url.set_query(None);
+    } else {
+        url.query_pairs_mut().clear().extend_pairs(kept);
     }
     url.into()
 }
@@ -128,6 +128,7 @@ mod tests {
             "https://accounts.spotify.com/en/login",
             "https://www.spotify.com/account/overview/",
             "https://spotify.com/",
+            "https://OPEN.Spotify.COM/",
         ] {
             assert_eq!(nav(u), Navigation::Allow, "{u}");
         }
@@ -162,6 +163,7 @@ mod tests {
     fn lookalike_and_unrelated_hosts_are_external() {
         for u in [
             "https://evilspotify.com/",
+            "https://notspotify.com/",
             "https://spotify.com.evil.example/",
             "https://example.com/?r=https://open.spotify.com/",
             "https://mail.google.com/",
@@ -182,12 +184,14 @@ mod tests {
     fn strips_only_tracking_parameters() {
         assert_eq!(strip_tracking("https://example.com/p?fbclid=1"), "https://example.com/p");
         assert_eq!(strip_tracking("https://example.com/p?utm_medium=a&utm_term=b"), "https://example.com/p");
-        assert_eq!(
-            strip_tracking("https://example.com/p?a=b%20c&fbclid=1#top"),
-            "https://example.com/p?a=b+c#top"
-        );
-        // Not tracking: left alone, including the player's own share token.
+        assert_eq!(strip_tracking("https://example.com/p?a=b%20c&fbclid=1#top"), "https://example.com/p?a=b+c#top");
+        // The player's own share token (`si`) is not tracking.
         assert_eq!(strip_tracking("https://example.com/p?si=1&q=x"), "https://example.com/p?si=1&q=x");
+    }
+
+    #[test]
+    fn links_without_tracking_are_not_re_encoded() {
+        assert_eq!(strip_tracking("https://example.com/p?q=a%20b"), "https://example.com/p?q=a%20b");
     }
 
     #[test]

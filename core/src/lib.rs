@@ -11,5 +11,6 @@ mod i18n;
 mod jni_api;
 mod scripts;
 mod settings;
+mod sync;
 mod ui;
 mod urls;

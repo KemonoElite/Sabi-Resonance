@@ -77,14 +77,7 @@ object Playback {
     }
 
     fun deactivate() {
-        endResume()
-        session = null
-        active = false
-        playing = false
-        title = null
-        artist = null
-        album = null
-        clearArtwork()
+        reset()
         changed()
     }
 

@@ -182,21 +182,19 @@
   // added is looked at, so this stays cheap however busy the page is.
   // A card that isn't laid out yet is looked at again just before the next
   // frame, and a full sweep a moment later catches anything missed.
+  const tryHideUpsells = () => {
+    try {
+      hideUpsells();
+    } catch (_) {}
+  };
   let upsellPending = false;
   const sweepSoon = () => {
     if (upsellPending) return;
     upsellPending = true;
     setTimeout(() => {
       upsellPending = false;
-      try {
-        hideUpsells();
-      } catch (_) {}
+      tryHideUpsells();
     }, 100);
-  };
-  const scheduleUpsells = () => {
-    try {
-      hideUpsells();
-    } catch (_) {}
   };
   new MutationObserver((mutations) => {
     try {
@@ -293,15 +291,17 @@
   document.addEventListener("play", onMedia, true);
   document.addEventListener("loadeddata", onMedia, true);
 
+  const unmute = () => {
+    muting = false;
+    restoreAll();
+    announce(false);
+  };
+
   const tick = () => {
     ensureStyle();
     if (!adPlaying()) {
       gaveUp = false;
-      if (muting) {
-        muting = false;
-        restoreAll();
-        announce(false);
-      }
+      if (muting) unmute();
       return;
     }
     if (gaveUp) return;
@@ -312,9 +312,7 @@
       announce(true);
     } else if (now - since > MAX_MUTE_MS) {
       gaveUp = true;
-      muting = false;
-      restoreAll();
-      announce(false);
+      unmute();
       return;
     }
     silenceAll();
@@ -322,7 +320,7 @@
   };
 
   ensureStyle();
-  scheduleUpsells();
+  tryHideUpsells();
   tick();
   setInterval(tick, POLL_MS);
 })();

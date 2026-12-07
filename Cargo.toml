@@ -8,6 +8,16 @@ edition = "2021"
 license = "GPL-3.0-only"
 repository = "https://github.com/KemonoElite/sabi-resonance"
 
+[workspace.lints.rust]
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+unwrap_used = "warn"
+expect_used = "warn"
+allow_attributes_without_reason = "warn"
+
 [profile.release]
 codegen-units = 1
 lto = true

@@ -22,7 +22,8 @@
   let port = null;
   let nextId = 1;
   const pending = new Map();
-  let onBack = () => {}; // set below
+  // Port messages only arrive after this script has finished, so everything
+  // they call (onBack included) is defined by then.
   const onPortMessage = (msg) => {
     if (!msg) return;
     if (msg.event === "back") {
@@ -110,7 +111,7 @@
   });
 
   // ---- Back button: the app forwards the core's first step here ----
-  onBack = async (action) => {
+  const onBack = async (action) => {
     if (!action) return;
     if (action.do === "render") return show(action.html);
     if (action.do === "close_settings") return hide();
@@ -303,7 +304,6 @@
       t.prepend(gearIcon);
     }
 
-    // The label.
     let holder = oldText ? textHolder(t, oldText) : null;
     if (!holder) {
       holder = document.createElement("span");

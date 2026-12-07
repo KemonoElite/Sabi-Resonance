@@ -83,12 +83,13 @@ class MainActivity : ComponentActivity() {
 
         val runtime = Gecko.runtime(this)
         val start = Core.run("startup")
-        val desktop = start.optJSONObject("value")?.optBoolean("desktop") ?: false
-        val userAgent = start.optJSONObject("value")?.optString("user_agent").orEmpty()
+        val startup = start.optJSONObject("value") ?: JSONObject()
+        val desktop = startup.optBoolean("desktop")
+        val userAgent = startup.optString("user_agent")
         session = GeckoSession(
             GeckoSessionSettings.Builder()
-                .userAgentMode(if (desktop) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
-                .viewportMode(if (desktop) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
+                .userAgentMode(userAgentMode(desktop))
+                .viewportMode(viewportMode(desktop))
                 .apply { if (userAgent.isNotEmpty()) userAgentOverride(userAgent) }
                 .build(),
         )
@@ -108,8 +109,7 @@ class MainActivity : ComponentActivity() {
         // Load only once the extensions are in, so the bridge reaches the page.
         // The sign-in page on the first launch after install, the player's home
         // page after that (the core decides); a player link wins over both.
-        val startUrl = start.optJSONObject("value")?.optString("start")?.takeIf { it.isNotEmpty() }
-            ?: "https://open.spotify.com/"
+        val startUrl = startup.optString("start").ifEmpty { "https://open.spotify.com/" }
         val first = linkFrom(intent) ?: startUrl
         var loaded = false
         var attached = false
@@ -214,10 +214,8 @@ class MainActivity : ComponentActivity() {
 
     fun setDesktop(desktop: Boolean, userAgent: String) {
         session.settings.setUserAgentOverride(userAgent.ifEmpty { null })
-        session.settings.userAgentMode =
-            if (desktop) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE
-        session.settings.viewportMode =
-            if (desktop) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
+        session.settings.userAgentMode = userAgentMode(desktop)
+        session.settings.viewportMode = viewportMode(desktop)
     }
 
     // ---- Settings from the launcher shortcut --------------------------------
@@ -271,15 +269,6 @@ class MainActivity : ComponentActivity() {
     // ---- The bridge extension ----------------------------------------------
 
     private val bridge = object : WebExtension.MessageDelegate {
-        // One-off messages (runtime.sendNativeMessage). The bridge uses the
-        // port below; this stays for anything that still sends this way.
-        override fun onMessage(nativeApp: String, message: Any, sender: WebExtension.MessageSender): GeckoResult<Any>? {
-            val msg = message as? JSONObject ?: return null
-            val result = GeckoResult<Any>()
-            handle(msg) { reply -> result.complete(reply) }
-            return result
-        }
-
         override fun onConnect(p: WebExtension.Port) {
             port = p
             if (settingsWanted) main.post { openSettings() }
@@ -346,7 +335,7 @@ class MainActivity : ComponentActivity() {
             // The bridge connects as soon as a player page starts; if it
             // hasn't by the time the page finishes, the settings screen
             // can't work. Say so once, so it's not a silent failure.
-            val onPlayer = Regex("^https://([a-z0-9-]+\\.)?spotify\\.com/").containsMatchIn(pageUrl)
+            val onPlayer = PLAYER_PAGE.containsMatchIn(pageUrl)
             if (success && onPlayer && port == null && !warnedNoBridge) {
                 warnedNoBridge = true
                 effects.toast("Sabi Resonance: the page bridge isn't running, so the settings screen won't work")
@@ -379,8 +368,16 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val TAG = "SabiResonance"
-        /** Must match browser.runtime.sendNativeMessage("sabi", …) in the bridge. */
+        /** Must match `APP` in the bridge's content.js (runtime.connectNative). */
         const val NATIVE_APP = "sabi"
         const val ACTION_SETTINGS = "io.github.kemonoelite.sabiresonance.SETTINGS"
+
+        private val PLAYER_PAGE = Regex("^https://([a-z0-9-]+\\.)?spotify\\.com/")
+
+        private fun userAgentMode(desktop: Boolean) =
+            if (desktop) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE
+
+        private fun viewportMode(desktop: Boolean) =
+            if (desktop) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
     }
 }

@@ -4,6 +4,7 @@
 
 use crate::settings::Settings;
 
+#[derive(Debug)]
 struct Script {
     file: &'static str,
     enabled: fn(&Settings) -> bool,
@@ -20,32 +21,37 @@ const SCRIPTS: &[Script] = &[
 ];
 
 /// File names of the scripts to run, in order.
-pub fn enabled(settings: &Settings) -> Vec<&'static str> {
-    SCRIPTS.iter().filter(|s| (s.enabled)(settings)).map(|s| s.file).collect()
+pub fn enabled(settings: Settings) -> Vec<&'static str> {
+    SCRIPTS.iter().filter(|s| (s.enabled)(&settings)).map(|s| s.file).collect()
 }
 
 #[cfg(test)]
 mod tests {
+    use std::path::{Path, PathBuf};
+
     use super::*;
-    use std::path::Path;
+
+    fn scripts_dir() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../android/app/src/main/assets/extensions/bridge/scripts")
+    }
 
     #[test]
     fn picks_scripts_from_settings() {
         let off = Settings { pinch_to_zoom: false, ..Default::default() };
-        assert_eq!(enabled(&off), ["scripts.js", "stall_guard.js", "adblock.js", "pinch_to_zoom.js"]);
+        assert_eq!(enabled(off), ["scripts.js", "stall_guard.js", "adblock.js", "pinch_to_zoom.js"]);
         let on = Settings { pinch_to_zoom: true, ..Default::default() };
-        assert_eq!(enabled(&on), ["scripts.js", "stall_guard.js", "adblock.js"]);
+        assert_eq!(enabled(on), ["scripts.js", "stall_guard.js", "adblock.js"]);
     }
 
     #[test]
     fn the_adblock_script_follows_its_switch() {
         let off = Settings { block_ads: false, pinch_to_zoom: true, ..Default::default() };
-        assert_eq!(enabled(&off), ["scripts.js", "stall_guard.js"]);
+        assert_eq!(enabled(off), ["scripts.js", "stall_guard.js"]);
     }
 
     #[test]
     fn every_script_exists_in_the_extension() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../android/app/src/main/assets/extensions/bridge/scripts");
+        let dir = scripts_dir();
         for s in SCRIPTS {
             assert!(dir.join(s.file).is_file(), "missing {}", s.file);
         }
@@ -53,8 +59,7 @@ mod tests {
 
     #[test]
     fn the_extension_has_no_unlisted_scripts() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../android/app/src/main/assets/extensions/bridge/scripts");
-        for entry in std::fs::read_dir(dir).unwrap() {
+        for entry in std::fs::read_dir(scripts_dir()).unwrap() {
             let name = entry.unwrap().file_name().into_string().unwrap();
             assert!(SCRIPTS.iter().any(|s| s.file == name), "{name} is never run");
         }

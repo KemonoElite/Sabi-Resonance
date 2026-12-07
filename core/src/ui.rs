@@ -4,11 +4,13 @@
 //! only mounts the HTML and reports taps (see the bridge extension's
 //! `content.js`).
 
+use std::fmt::{self, Write};
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+
 use crate::i18n::Strings;
 use crate::settings::Settings;
-use serde::{Deserialize, Serialize};
-use std::fmt::Write;
-use std::time::{Duration, Instant};
 
 /// What part of the settings screen is showing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -22,7 +24,9 @@ pub enum Overlay {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum UiEvent {
-    Toggle { key: String },
+    Toggle {
+        key: String,
+    },
     Close,
     Apply,
     About,
@@ -31,10 +35,9 @@ pub enum UiEvent {
 }
 
 /// What the page should do after a back press.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(tag = "do", rename_all = "snake_case")]
 pub enum BackAction {
-    Render { html: String },
     CloseSettings,
     /// Run the page's `backHandlerNB()` and report the result.
     AskPage,
@@ -45,9 +48,10 @@ pub enum BackAction {
 pub const EXIT_WINDOW: Duration = Duration::from_millis(800);
 
 /// What Rust should do in response to a back press.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Back {
-    Show(Overlay),
+    CloseSettings,
+    /// Let the page handle it first.
     Page,
     Exit,
 }
@@ -55,34 +59,32 @@ pub enum Back {
 /// First step of a back press: close the settings screen if it's open.
 pub fn back_pressed(overlay: Overlay, exit_armed_at: Option<Instant>, now: Instant) -> Back {
     match overlay {
-        Overlay::Main => Back::Show(Overlay::Closed),
+        Overlay::Main => Back::CloseSettings,
         Overlay::Closed if exit_armed_at.is_some_and(|t| now.duration_since(t) < EXIT_WINDOW) => Back::Exit,
         Overlay::Closed => Back::Page,
     }
 }
 
 /// What the page's `backHandlerNB()` said.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PageBack {
     /// It handled the press and wants a quick second press to exit; arm exit.
     Scrolling,
     Exit,
     /// It didn't handle it: go back in history, or exit if there's none.
     History,
+    /// It handled the press.
     Done,
 }
 
 pub fn page_result(result: &str, can_go_back: bool) -> PageBack {
     match result {
-        "exit" => PageBack::Exit,
         "scrolling" => PageBack::Scrolling,
         "false" | "" if can_go_back => PageBack::History,
-        "false" | "" => PageBack::Exit,
+        "exit" | "false" | "" => PageBack::Exit,
         _ => PageBack::Done,
     }
 }
-
-// ---- Rendering ---------------------------------------------------------
 
 /// Material icon paths (Apache 2.0).
 mod icon {
@@ -97,10 +99,21 @@ mod icon {
 
 const CSS: &str = include_str!("../ui/settings.css");
 
+#[derive(Debug)]
 enum Item {
-    Toggle { key: &'static str, icon: &'static str, title: &'static str, sub: &'static str },
+    Toggle {
+        key: &'static str,
+        icon: &'static str,
+        title: &'static str,
+        sub: &'static str,
+    },
     /// A row that opens something (`data-event`), with no switch.
-    Link { event: &'static str, icon: &'static str, title: &'static str, sub: &'static str },
+    Link {
+        event: &'static str,
+        icon: &'static str,
+        title: &'static str,
+        sub: &'static str,
+    },
 }
 
 const MAIN: &[&[Item]] = &[
@@ -109,15 +122,31 @@ const MAIN: &[&[Item]] = &[
         Item::Link { event: "ublock", icon: icon::FILTER, title: "ublock_title", sub: "ublock_sub" },
     ],
     &[
-        Item::Toggle { key: "pinch_to_zoom", icon: icon::ZOOM, title: "pinch_to_zoom_title", sub: "use_two_fingers_to_zoom_in_or_out" },
-        Item::Toggle { key: "desktop_layout", icon: icon::DESKTOP, title: "desktop_layout_title", sub: "force_desktop_layout_may_not_be_suitable_for_smaller_display" },
-        Item::Toggle { key: "immersive_mode", icon: icon::FULLSCREEN, title: "immersive_mode_title", sub: "hide_system_bars_for_a_fullscreen_experience" },
+        Item::Toggle {
+            key: "pinch_to_zoom",
+            icon: icon::ZOOM,
+            title: "pinch_to_zoom_title",
+            sub: "use_two_fingers_to_zoom_in_or_out",
+        },
+        Item::Toggle {
+            key: "desktop_layout",
+            icon: icon::DESKTOP,
+            title: "desktop_layout_title",
+            sub: "force_desktop_layout_may_not_be_suitable_for_smaller_display",
+        },
+        Item::Toggle {
+            key: "immersive_mode",
+            icon: icon::FULLSCREEN,
+            title: "immersive_mode_title",
+            sub: "hide_system_bars_for_a_fullscreen_experience",
+        },
     ],
 ];
 
 /// Everything the screen shows.
+#[derive(Debug)]
 pub struct Screen<'a> {
-    pub settings: &'a Settings,
+    pub settings: Settings,
     pub strings: Strings,
     pub identifier: &'a str,
     pub version: &'a str,
@@ -147,56 +176,61 @@ impl Screen<'_> {
         esc(self.strings.get(key))
     }
 
-    fn toggle_row(&self, out: &mut String, key: &str, icon: &str, title: &str, sub: &str) {
-        let on = self.settings.get(key).unwrap_or(false);
-        let _ = write!(
-            out,
-            r#"<button class="row" data-event="toggle" data-key="{key}" role="switch" aria-checked="{on}">{icon}<span class="txt"><div class="title">{title}</div><div class="sub">{sub}</div></span><span class="switch{cls}"></span></button>"#,
-            icon = svg(icon),
-            title = self.t(title),
-            sub = self.t(sub),
-            cls = if on { " on" } else { "" },
-        );
-    }
-
     /// The HTML for `overlay` (empty when closed).
     pub fn render(&self, overlay: Overlay) -> String {
-        if overlay == Overlay::Closed {
-            return String::new();
+        let mut out = String::new();
+        if overlay == Overlay::Main {
+            // Writing to a `String` can't fail.
+            let _ = self.write_main(&mut out);
         }
-        let mut out = format!(
+        out
+    }
+
+    fn write_main(&self, out: &mut String) -> fmt::Result {
+        write!(
+            out,
             r#"<style>{CSS}</style><div class="screen"><header><button class="icon-btn" data-event="close" aria-label="Back">{back}</button><h1>{title}</h1></header><main>"#,
             back = svg(icon::BACK),
             title = self.t("sabi_settings"),
-        );
+        )?;
         for group in MAIN {
             out.push_str(r#"<div class="group">"#);
             for item in *group {
-                match item {
-                    Item::Toggle { key, icon, title, sub } => self.toggle_row(&mut out, key, icon, title, sub),
-                    Item::Link { event, icon, title, sub } => {
-                        let _ = write!(
-                            out,
-                            r#"<button class="row" data-event="{event}">{}<span class="txt"><div class="title">{}</div><div class="sub">{}</div></span></button>"#,
-                            svg(icon),
-                            self.t(title),
-                            self.t(sub),
-                        );
-                    }
-                }
+                self.write_row(out, item)?;
             }
             out.push_str("</div>");
         }
-        let _ = write!(
+        write!(
             out,
-            r#"<button class="footer" data-event="about">{} | v{}</button></main><button class="fab" data-event="apply">{}<span>{}</span></button>"#,
-            esc(self.identifier),
-            esc(self.version),
-            svg(icon::BOLT),
-            self.t("apply_immediately"),
-        );
-        out.push_str("</div>");
-        out
+            r#"<button class="footer" data-event="about">{identifier} | v{version}</button></main><button class="fab" data-event="apply">{bolt}<span>{apply}</span></button></div>"#,
+            identifier = esc(self.identifier),
+            version = esc(self.version),
+            bolt = svg(icon::BOLT),
+            apply = self.t("apply_immediately"),
+        )
+    }
+
+    fn write_row(&self, out: &mut String, item: &Item) -> fmt::Result {
+        match *item {
+            Item::Toggle { key, icon, title, sub } => {
+                let on = self.settings.get(key).unwrap_or(false);
+                write!(
+                    out,
+                    r#"<button class="row" data-event="toggle" data-key="{key}" role="switch" aria-checked="{on}">{icon}<span class="txt"><div class="title">{title}</div><div class="sub">{sub}</div></span><span class="switch{cls}"></span></button>"#,
+                    icon = svg(icon),
+                    title = self.t(title),
+                    sub = self.t(sub),
+                    cls = if on { " on" } else { "" },
+                )
+            }
+            Item::Link { event, icon, title, sub } => write!(
+                out,
+                r#"<button class="row" data-event="{event}">{icon}<span class="txt"><div class="title">{title}</div><div class="sub">{sub}</div></span></button>"#,
+                icon = svg(icon),
+                title = self.t(title),
+                sub = self.t(sub),
+            ),
+        }
     }
 }
 
@@ -204,27 +238,28 @@ impl Screen<'_> {
 mod tests {
     use super::*;
 
-    fn screen(settings: &Settings) -> Screen<'_> {
+    fn screen(settings: Settings) -> Screen<'static> {
         Screen { settings, strings: Strings::for_locale("en"), identifier: "id", version: "0.1.0" }
     }
 
     #[test]
     fn renders_all_rows() {
-        let s = Settings::default();
-        let html = screen(&s).render(Overlay::Main);
+        let html = screen(Settings::default()).render(Overlay::Main);
         assert_eq!(html.matches(r#"data-event="toggle""#).count(), 4);
         assert!(html.contains("Sabi settings") && html.contains("id | v0.1.0"));
         assert!(html.contains(r#"data-event="ublock""#) && html.contains("uBlock Origin"));
         assert!(html.contains(r#"data-key="desktop_layout" role="switch" aria-checked="false""#));
-        // Ad blocking is on out of the box.
         assert!(html.contains(r#"data-key="block_ads" role="switch" aria-checked="true""#));
-        assert!(screen(&s).render(Overlay::Closed).is_empty());
+    }
+
+    #[test]
+    fn closed_screen_renders_nothing() {
+        assert!(screen(Settings::default()).render(Overlay::Closed).is_empty());
     }
 
     #[test]
     fn switches_follow_the_settings() {
-        let s = Settings { immersive_mode: true, ..Default::default() };
-        let html = screen(&s).render(Overlay::Main);
+        let html = screen(Settings { immersive_mode: true, ..Default::default() }).render(Overlay::Main);
         assert!(html.contains(r#"data-key="immersive_mode" role="switch" aria-checked="true""#));
         assert!(html.contains(r#"data-key="pinch_to_zoom" role="switch" aria-checked="false""#));
     }
@@ -237,7 +272,7 @@ mod tests {
     #[test]
     fn back_closes_settings_then_asks_page() {
         let now = Instant::now();
-        assert_eq!(back_pressed(Overlay::Main, None, now), Back::Show(Overlay::Closed));
+        assert_eq!(back_pressed(Overlay::Main, None, now), Back::CloseSettings);
         assert_eq!(back_pressed(Overlay::Closed, None, now), Back::Page);
     }
 
